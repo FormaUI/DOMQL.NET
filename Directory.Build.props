@@ -1,0 +1,23 @@
+<Project>
+
+    <!-- What every project of DOMQL.NET shares: the language, nullable references, and the code style the .editorconfig sets, its severities reported by the compiler, every warning an error. -->
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Features>runtime-async=on</Features>
+        <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    </PropertyGroup>
+
+    <!--
+        The DOMQL checkout DOMQL.NET builds and tests against: the one DOMQL_SOURCE names, or formaui-net.DOMQL beside this repository. Its tests read the change sets' conformance corpus there, and the
+        browser module's tests DOMQL's sources.
+    -->
+    <PropertyGroup>
+        <DomqlSource Condition="'$(DOMQL_SOURCE)' != ''">$(DOMQL_SOURCE)</DomqlSource>
+        <DomqlSource Condition="'$(DomqlSource)' == ''">$(MSBuildThisFileDirectory)..\formaui-net.DOMQL</DomqlSource>
+    </PropertyGroup>
+
+</Project>

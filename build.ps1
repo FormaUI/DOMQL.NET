@@ -1,0 +1,123 @@
+<#
+.SYNOPSIS
+Runs the browser module's tests, builds DOMQL.NET and its tests, runs them, and checks its formatting.
+
+.PARAMETER Clean
+Removes every build output first, so the build starts from nothing.
+
+.PARAMETER Full
+Runs the full gate: the gate, then the NuGet package and its symbols packed into artifacts/ as a release ships them, and checked against the files scripts/packages/nuget.files lists.
+
+.NOTES
+DOMQL.NET builds and tests against a DOMQL checkout: the one DOMQL_SOURCE names, or formaui-net.DOMQL beside this repository. Its tests read the change sets' conformance corpus there, and the browser module's tests DOMQL's sources, with the dependencies that checkout installs.
+
+.EXAMPLE
+./build.ps1 -Clean
+
+.EXAMPLE
+./build.ps1 -Full
+#>
+[CmdletBinding()]
+param(
+    [switch] $Clean,
+    [switch] $Full
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$root = $PSScriptRoot
+$solution = Join-Path $root 'Forma.DOMQL.NET.slnx'
+$scripts = Join-Path $root 'tests' 'scripts'
+$artifacts = Join-Path $root 'artifacts'
+$domql = if ($env:DOMQL_SOURCE) { (Resolve-Path -LiteralPath $env:DOMQL_SOURCE).Path } else { Join-Path (Split-Path $root -Parent) 'formaui-net.DOMQL' }
+
+if ($Clean) {
+    Write-Host 'Cleaning'
+    Get-ChildItem $root -Directory -Recurse -Include 'bin', 'obj' | Where-Object { $_.FullName -notmatch 'node_modules' } | Remove-Item -Recurse -Force
+    if (Test-Path $artifacts) {
+        Remove-Item $artifacts -Recurse -Force
+    }
+}
+
+# The DOMQL checkout the tests read, with the dependencies its sources import installed.
+if (-not (Test-Path (Join-Path $domql 'tests' '_conformance' 'change-sets.json'))) {
+    throw "No DOMQL checkout at $domql; clone FormaUI/DOMQL beside this repository as formaui-net.DOMQL, or set DOMQL_SOURCE to one."
+}
+if (-not (Test-Path (Join-Path $domql 'node_modules' '@formaui-net' 'nexo'))) {
+    Write-Host 'Installing the dependencies of the DOMQL checkout'
+    npm ci --prefix $domql --no-audit --no-fund
+    if ($LASTEXITCODE -ne 0) {
+        throw 'npm ci failed in the DOMQL checkout.'
+    }
+}
+
+Write-Host 'Testing the browser module'
+if (-not (Test-Path (Join-Path $scripts 'node_modules'))) {
+    npm ci --prefix $scripts --no-audit --no-fund
+    if ($LASTEXITCODE -ne 0) {
+        throw 'npm ci failed.'
+    }
+}
+npm test --prefix $scripts
+if ($LASTEXITCODE -ne 0) {
+    throw 'The browser module''s tests failed.'
+}
+
+# dotnet finds global.json from the working directory up, so the SDK it pins applies from the repository's root.
+Push-Location $root
+try {
+    Write-Host 'Building'
+    dotnet build $solution -nologo
+    if ($LASTEXITCODE -ne 0) {
+        throw 'dotnet build failed.'
+    }
+
+    Write-Host 'Testing'
+    dotnet test --solution $solution --no-build
+    if ($LASTEXITCODE -ne 0) {
+        throw 'The tests failed.'
+    }
+
+    Write-Host 'Checking formatting'
+    dotnet format $solution --verify-no-changes
+    if ($LASTEXITCODE -ne 0) {
+        throw 'dotnet format found changes to make; run: dotnet format Forma.DOMQL.NET.slnx'
+    }
+
+    if (-not $Full) {
+        return
+    }
+
+    if (Test-Path $artifacts) {
+        Remove-Item $artifacts -Recurse -Force
+    }
+
+    Write-Host 'Packing the NuGet package'
+    dotnet pack (Join-Path $root 'src' 'Forma.DOMQL.NET' 'Forma.DOMQL.NET.csproj') -c Release -nologo -o $artifacts -p:ContinuousIntegrationBuild=true
+    if ($LASTEXITCODE -ne 0) {
+        throw 'dotnet pack failed.'
+    }
+}
+finally {
+    Pop-Location
+}
+
+# The package holds exactly the files its list names.
+Write-Host 'Checking the package holds the files its list names'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$package = Get-ChildItem $artifacts -Filter '*.nupkg' | Select-Object -First 1
+$expected = Get-Content (Join-Path $root 'scripts' 'packages' 'nuget.files') | Where-Object { $_ -and -not $_.StartsWith('#') }
+$archive = [System.IO.Compression.ZipFile]::OpenRead($package.FullName)
+try {
+    $held = $archive.Entries | Where-Object { $_.FullName -and -not $_.FullName.EndsWith('/') } | ForEach-Object { [Uri]::UnescapeDataString($_.FullName) }
+}
+finally {
+    $archive.Dispose()
+}
+$absent = $expected | Where-Object { $_ -notin $held }
+$extra = $held | Where-Object { $_ -notin $expected }
+if ($absent -or $extra) {
+    throw "$($package.Name) doesn't hold the files scripts/packages/nuget.files lists. Missing: $($absent -join ', '). Not listed: $($extra -join ', ')."
+}
+Write-Host "  $($package.Name) holds the $($expected.Count) files its list names"

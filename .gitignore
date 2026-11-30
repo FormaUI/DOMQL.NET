@@ -1,0 +1,20 @@
+# What dotnet builds, and the packages the full gate packs.
+bin/
+obj/
+artifacts/
+
+# Dependencies, installed by npm for the browser module's tests.
+node_modules/
+
+# Work that stays out of the repository: experiments, spikes, notes, scratch and temporary files.
+.sandbox/
+
+# Test results.
+TestResults/
+
+# Editors and the operating system.
+.vs/
+.idea/
+*.user
+.DS_Store
+Thumbs.db

@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+    <!-- DOMQL.NET: DOMQL from a .NET application, through a connection its browser module opens beside DOMQL's bundle, which it serves at _content/domql.net/. -->
+    <PropertyGroup>
+        <RootNamespace>Domql</RootNamespace>
+        <AssemblyName>Forma.DOMQL.NET</AssemblyName>
+        <StaticWebAssetBasePath>_content/domql.net</StaticWebAssetBasePath>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <Version>1.0.0-preview.1</Version>
+    </PropertyGroup>
+
+    <!-- The package a .NET application references. -->
+    <PropertyGroup>
+        <IsPackable>true</IsPackable>
+        <PackageId>formaui-net.DOMQL.NET</PackageId>
+        <Authors>Eyal Alon</Authors>
+        <Description>DOMQL.NET runs DOMQL queries from a .NET application: it watches the DOM, subscribes to its events and carries out executions in the browser, keeping a typed copy of each result.</Description>
+        <PackageTags>domql;dom;query;dotnet;csharp;browser;interop;forma;formaui</PackageTags>
+        <PackageProjectUrl>https://github.com/FormaUI/DOMQL.NET</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/FormaUI/DOMQL.NET</RepositoryUrl>
+        <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PublishRepositoryUrl>true</PublishRepositoryUrl>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <EnablePackageValidation>true</EnablePackageValidation>
+        <PackageReleaseNotes>What DOMQL.NET $(Version) changed: https://github.com/FormaUI/DOMQL.NET/blob/v$(Version)/CHANGELOG.md#v$(Version.Replace('.', '-'))</PackageReleaseNotes>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.JSInterop" Version="11.0.0" />
+        <InternalsVisibleTo Include="Forma.DOMQL.NET.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="..\..\LICENSE" Pack="true" PackagePath="\" Visible="false" />
+        <None Include="..\..\NOTICE" Pack="true" PackagePath="\" Visible="false" />
+        <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+    </ItemGroup>
+
+</Project>

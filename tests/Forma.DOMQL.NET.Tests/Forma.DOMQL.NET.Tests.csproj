@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- DOMQL.NET's tests: its connection driven through a browser that answers as DOMQL's connection does, and its applier through the change sets' conformance corpus, which DOMQL holds. -->
+    <PropertyGroup>
+        <RootNamespace>Domql.Tests</RootNamespace>
+        <IsPackable>false</IsPackable>
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="xunit.v3" Version="4.0.2" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\Forma.DOMQL.NET\Forma.DOMQL.NET.csproj" />
+    </ItemGroup>
+
+    <!-- The corpus DOMQL's JavaScript applier passes too, read from the DOMQL checkout DOMQL.NET builds against. -->
+    <ItemGroup>
+        <None Include="$(DomqlSource)\tests\_conformance\change-sets.json" Link="change-sets.json" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <Target Name="EnsureCorpus" BeforeTargets="Build">
+        <Error Condition="!Exists('$(DomqlSource)\tests\_conformance\change-sets.json')" Text="The change sets' conformance corpus is missing from $(DomqlSource); clone FormaUI/DOMQL beside this repository as formaui-net.DOMQL, or set DOMQL_SOURCE to a DOMQL checkout." />
+    </Target>
+
+</Project>

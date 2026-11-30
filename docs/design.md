@@ -1,0 +1,42 @@
+# DOMQL.NET design
+
+How DOMQL.NET is built to meet [its specification](../spec/README.md). It is DOMQL's own host of a [connection](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.4/spec/connections.md), and keeps a copy of each result its watches deliver, as [keeping a copy of a result](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.4/spec/results.md#results-keeping-a-copy) sets out.
+
+## Parts
+
+| Part | What it does | Source |
+| --- | --- | --- |
+| The browser module | Opens DOMQL's connection, whose deliveries reach .NET: each batch as data within a budget, and as a stream beyond it | `src/Forma.DOMQL.NET/wwwroot/domql.dotnet.js`, served at `_content/domql.net/`, which imports DOMQL's bundle at `_content/domql/` |
+| The connection | Queues the requests of one turn and sends them as one call once the connection has opened, routes each answer and delivery to its handle, and names each query by its key once the browser has made it | `DomqlConnection`, `DomqlRequest`, `DomqlReceiver` |
+| Owners and handles | Start operations for an owner, end every one of them in one request, and drop what an earlier generation delivered | `DomqlOwner`, `DomqlHandle`, `DomqlRoute`, `DomqlWatch<T>`, `DomqlSubscription<T>`, `DomqlExecution` |
+| The copy | Applies change sets by DOMQL's rules, and maps the copy onto the query's type | `DomqlChangeSet`, `DomqlQuery<T>` |
+
+## A turn, a task
+
+- **.NET's side.** A request is queued as it is made. The first of a turn posts a flush to the synchronization context it was made in, so it runs once the turn ends: every watch, subscription and execution the turn starts crosses in one call. The flush waits for the connection to open, and takes what is queued then, so the requests made while the module imports cross with the first batch.
+- **The browser's side** is DOMQL's connection, which answers each batch once its task has ended and sends each task's deliveries together, as [its design](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.4/docs/domql-design.md#connections) sets out.
+- **Answers and deliveries race.** The runtime orders no call's result before the calls the browser makes while it runs, so a delivery sent during a request's task may reach .NET before its answer. A watch holds such deliveries, and applies them in order after its answer's snapshot.
+
+## Watches and their copies
+
+- **.NET applies, then acknowledges.** A watch applies a change set to its copy, a `JsonNode`, and maps it onto the query's type before the batch is acknowledged. Its handler is called after, one call at a time, with the latest result, so a slow handler never holds the next change set, and never sees a copy partly applied.
+- **An uncertain copy.** A change set that doesn't apply makes the copy uncertain. The watch asks for its snapshot whole, and skips change sets until it arrives.
+- **A batch that can't be read** refreshes every watch, once: one that can't be read while that refresh is under way, as a snapshot past the size the connection reads is, refreshes nothing more until a batch is read.
+- **Reconnecting.** A host whose connection to the browser resumes calls `RefreshAsync`, which has every watch deliver its snapshot whole in one request.
+
+## Events
+
+- **.NET awaits an event's handler** before it answers the batch, so the event's acknowledgment in the browser follows the handler, and its answer answers the event source.
+- **A handler's failure stays its own.** The batch is acknowledged, and the deliveries after it are applied; the connection's logger hears the failure.
+
+## Handles that end
+
+- **A refused start** ends the handle here alone: the browser started nothing.
+- **A refused update, or a request whose batch could not cross,** disposes the handle in the browser too, since the browser may have run it before its answer was lost.
+- **An owner's name** is its own among the connection's owners until it is disposed, since a release names one owner alone.
+
+## Tests
+
+- **The connection** is tested through a fake browser that answers as DOMQL's connection does, on a single-threaded dispatcher that runs what is posted to it after what runs now, as a host's dispatcher does.
+- **The copy** passes DOMQL's conformance corpus, `tests/_conformance/change-sets.json` in the DOMQL checkout DOMQL.NET builds against, which DOMQL's JavaScript applier passes too.
+- **The browser module** is tested in Node, against DOMQL's sources in that checkout.
