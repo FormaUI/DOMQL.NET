@@ -39,7 +39,7 @@ Each decision taken without stopping to ask, with why and what was declined, for
 - **Decision:**
   - DOMQL.NET has a repository of its own, `FormaUI/DOMQL.NET`, with its own solution, workspace, gate, records and package, `formaui-net.DOMQL.NET`. Its types keep the namespace `Domql`.
   - DOMQL keeps the connection, `domql.connect`, which any host across a boundary speaks, and the change sets' conformance corpus, which is part of its contract.
-  - DOMQL.NET builds and tests against a DOMQL checkout beside it, or the one `DOMQL_SOURCE` names, and its package depends on DOMQL's from the first DOMQL release with the connection, `1.0.0-preview.4`.
+  - DOMQL.NET builds and tests against a DOMQL checkout beside it, or the one `DOMQL_SOURCE` names, at the DOMQL release its package depends on, from the first with the connection, `1.0.0-preview.4`; CI checks DOMQL out at that release's tag.
 - **Why:**
   - DOMQL is a JavaScript library. Its gate, its package and its records had grown a .NET project, a C# test step and a dependency on Microsoft.JSInterop, which a JavaScript host never uses.
   - The .NET half versions apart from DOMQL: a change to its API is no change to DOMQL's contract.
