@@ -1,0 +1,21 @@
+@page "/"
+@rendermode InteractiveServer
+@namespace Domql.Browser.Host.Components
+
+<div id="panel" data-label="@InitialLabel" @ref="_panel"><span></span></div>
+<input id="field" @ref="_field" />
+<button id="press" type="button" @ref="_press">Press</button>
+@* A press that keeps the focus where it is, as a toolbar's command beside a field does. *@
+<button id="keep" type="button" onmousedown="event.preventDefault()" @ref="_keep">Keep</button>
+<button id="react" type="button" @ref="_react">React</button>
+<button id="dialog" type="button" @ref="_dialog">Dialog</button>
+<button id="close" type="button" @onclick="CloseDialog">Close</button>
+<button id="ask" type="button" @ref="_ask">Ask</button>
+<button id="release" type="button" @onclick="ReleaseAsync">Release</button>
+
+<ol id="heard">
+    @foreach (var line in _heard)
+    {
+        <li>@line</li>
+    }
+</ol>

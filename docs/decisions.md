@@ -137,3 +137,24 @@ Each decision taken without stopping to ask, with why and what was declined, for
 - **Declined:**
   - Holding a turn's requests after a load until it completes, so a load and the query after it start in one turn. It would order requests by what they import, which .NET doesn't read, and hold requests that import nothing.
   - A load on the connection. Every request the connection carries is an owner's, and a load reaches no module of its own.
+
+<a id="d8"></a>
+
+## D8 — DOMQL.NET is checked in a real browser, over a server's transport, on every push
+
+*December 3, 2026*
+
+- **Kind:** Process.
+- **Decision:**
+  - A server-hosted application in `tests/Forma.DOMQL.NET.Browser.Host/` serves a page that carries out DOMQL.NET's operations and lists what .NET heard. `tests/Forma.DOMQL.NET.Browser.Tests/` starts it as a process of its own, in the development environment that serves the packages' static assets from where they were built, and drives its page in headless Chromium through Playwright for .NET, with the mouse, as a reader does.
+  - The checks run as an executable, never through `dotnet test`, so the library's tests need no browser. `./build.ps1 -Browser` runs them after the gate, installing Chromium first where it is not, with its system libraries on a Linux CI machine.
+  - CI runs `./build.ps1 -Browser` on every push, and `./build.ps1 -Full -Browser` on candidate, caching the browser for as long as the checks' Playwright stays the same.
+- **Why:**
+  - Only a server's transport refuses a message past its limit and carries a stream in pieces, and only a real browser dispatches input as a reader gives it, each event's microtasks run before the next: the fake browser and the Node tests reach neither.
+  - A separate process serves the static assets as an application that references the package does, from the manifests its build writes.
+  - Each check opens a page of its own, a circuit of its own, so no check depends on another's state.
+  - A handler that awaits until the check closes its dialog keeps the order of what .NET hears independent of the machine's speed, so the checks hold under load.
+- **Declined:**
+  - Hosting the application inside the checks' process. Its static assets would be served from the checks' own manifests, which hold none of the host's.
+  - Every browser engine. The connection depends on no engine's layout, so Chromium alone checks the transport, as the browser module's Node tests check its logic.
+  - Script-dispatched input, a focus moved and a press clicked in one script. DOMQL evaluates a watch scheduled `immediate` in a microtask, which a script's synchronous dispatch runs only after the press, where a reader's input runs it before.

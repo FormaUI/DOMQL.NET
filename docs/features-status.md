@@ -23,6 +23,5 @@
 
 | Work | Waits for |
 | --- | --- |
-| A test that drives DOMQL.NET through a real browser and a .NET host, as DOMQL's full gate drives its packages | — |
 | A reaction's result reaching the subscription's handler beside its event, each mapped onto a type the host names | DOMQL's connection, which delivers a subscription's event alone, leaving each reaction's result in the browser |
 | A watch's `reportOn`, the parts of its result whose change alone has a snapshot reported, which DOMQL's connection takes among a watch's options | A type for a path into a result, its field names and list indices |

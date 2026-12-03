@@ -27,6 +27,8 @@ Update the specification before changing the API, and the design before changing
 | `src/Forma.DOMQL.NET/` | The library, and the browser module it serves at `_content/domql.net/` |
 | `tests/Forma.DOMQL.NET.Tests/` | The library's tests, through a fake browser that answers as DOMQL's connection does |
 | `tests/scripts/` | The browser module's tests, in Node, against DOMQL's sources |
+| `tests/Forma.DOMQL.NET.Browser.Host/` | A server-hosted application whose page carries out DOMQL.NET's operations and lists what .NET heard |
+| `tests/Forma.DOMQL.NET.Browser.Tests/` | The browser checks: the host started, and its page driven in Chromium through Playwright |
 | `scripts/packages/` | The package's file list, which the full gate checks |
 | `spec/`, `docs/` | The specification, the design, the status and the decisions |
 | `.sandbox/` | Work that stays out of the repository; ignored by Git |
@@ -50,6 +52,7 @@ Add or update a test for every type changed, asserting exact requests, answers a
 | `npm test --prefix tests/scripts` | Repository root | The browser module's tests |
 | `./build.ps1` | Repository root | The gate: both test suites, the build with no warnings, and the format check |
 | `./build.ps1 -Full` | Repository root | The full gate: the gate, then the package packed and checked against its file list |
+| `./build.ps1 -Browser` | Repository root | The gate and the browser checks, which CI runs on every push; with `-Full`, the full gate and the browser checks |
 
 ## Review and Git
 

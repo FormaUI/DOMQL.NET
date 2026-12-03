@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>DOMQL.NET checks</title>
+</head>
+<body>
+    <Router AppAssembly="typeof(App).Assembly">
+        <Found Context="route">
+            <RouteView RouteData="route" />
+        </Found>
+    </Router>
+    @* The page registers its module's loader, then starts Blazor, so the loader is there before .NET loads the module. *@
+    <script src="_framework/blazor.web.js" autostart="false"></script>
+    <script type="module" src="checks.js"></script>
+</body>
+</html>

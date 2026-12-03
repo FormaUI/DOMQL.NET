@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <!-- A server-hosted application the browser checks drive: its page carries out DOMQL.NET's operations in a real browser, over a server's transport, and lists what .NET heard. -->
+    <PropertyGroup>
+        <RootNamespace>Domql.Browser.Host</RootNamespace>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\Forma.DOMQL.NET\Forma.DOMQL.NET.csproj" />
+    </ItemGroup>
+
+</Project>

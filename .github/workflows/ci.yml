@@ -1,7 +1,7 @@
 name: CI
 
-# The gate on every push but main's and on every pull request, on a clean Linux machine of a fixed release: the browser module's tests, the build with no warnings, the library's tests and the format check. A push to
-# candidate runs the full gate, which packs the package and checks its files, and keeps the package for the release to publish.
+# The gate on every push but main's and on every pull request, on a clean Linux machine of a fixed release: the browser module's tests, the build with no warnings, the library's tests, the format check and the
+# browser checks. A push to candidate runs the full gate, which packs the package and checks its files, and keeps the package for the release to publish.
 on:
   push:
     branches-ignore: [main]
@@ -14,6 +14,10 @@ permissions:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Where Playwright keeps the browser it installs, so the run can cache it.
+env:
+  PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.playwright
 
 # DOMQL.NET tests against a DOMQL checkout beside its own, formaui-net.DOMQL beside formaui-net.DOMQL.NET, at the release its package depends on.
 defaults:
@@ -56,15 +60,21 @@ jobs:
         with:
           global-json-file: formaui-net.DOMQL.NET/global.json
 
+      # The browser the checks run in, kept for as long as the checks' Playwright stays the same.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('formaui-net.DOMQL.NET/tests/Forma.DOMQL.NET.Browser.Tests/Forma.DOMQL.NET.Browser.Tests.csproj') }}
+
       - name: Gate
         if: env.CANDIDATE != 'true'
         shell: pwsh
-        run: ./build.ps1
+        run: ./build.ps1 -Browser
 
       - name: Full gate
         if: env.CANDIDATE == 'true'
         shell: pwsh
-        run: ./build.ps1 -Full
+        run: ./build.ps1 -Full -Browser
 
       # The package the full gate built and checked, under the name a release reads it by, kept as long as GitHub allows.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

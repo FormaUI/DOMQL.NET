@@ -8,6 +8,9 @@ Removes every build output first, so the build starts from nothing.
 .PARAMETER Full
 Runs the full gate: the gate, then the NuGet package and its symbols packed into artifacts/ as a release ships them, and checked against the files scripts/packages/nuget.files lists.
 
+.PARAMETER Browser
+Also runs the browser checks: the host application in tests/ started, and its page driven in headless Chromium, which Playwright installs first where it is not, with the system libraries it needs on a Linux CI machine.
+
 .NOTES
 DOMQL.NET builds and tests against a DOMQL checkout: the one DOMQL_SOURCE names, or formaui-net.DOMQL beside this repository. Its tests read the change sets' conformance corpus there, and the browser module's tests DOMQL's sources, with the dependencies that checkout installs.
 
@@ -16,11 +19,15 @@ DOMQL.NET builds and tests against a DOMQL checkout: the one DOMQL_SOURCE names,
 
 .EXAMPLE
 ./build.ps1 -Full
+
+.EXAMPLE
+./build.ps1 -Browser
 #>
 [CmdletBinding()]
 param(
     [switch] $Clean,
-    [switch] $Full
+    [switch] $Full,
+    [switch] $Browser
 )
 
 Set-StrictMode -Version Latest
@@ -83,6 +90,22 @@ try {
     dotnet format $solution --verify-no-changes
     if ($LASTEXITCODE -ne 0) {
         throw 'dotnet format found changes to make; run: dotnet format Forma.DOMQL.NET.slnx'
+    }
+
+    if ($Browser) {
+        Write-Host 'Checking in a browser'
+        $checks = Join-Path $root 'tests' 'Forma.DOMQL.NET.Browser.Tests'
+        $install = if ($IsLinux -and $env:CI -eq 'true') { @('install', '--with-deps', 'chromium') } else { @('install', 'chromium') }
+
+        & (Join-Path $checks 'bin' 'Debug' 'net11.0' 'playwright.ps1') @install
+        if ($LASTEXITCODE -ne 0) {
+            throw 'Installing Chromium failed.'
+        }
+
+        dotnet run --project $checks --no-build
+        if ($LASTEXITCODE -ne 0) {
+            throw 'The browser checks failed.'
+        }
     }
 
     if (-not $Full) {

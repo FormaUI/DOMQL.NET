@@ -3,4 +3,6 @@
     <Project Path="src/Forma.DOMQL.NET/Forma.DOMQL.NET.csproj" />
     <!-- Tests -->
     <Project Path="tests/Forma.DOMQL.NET.Tests/Forma.DOMQL.NET.Tests.csproj" />
+    <Project Path="tests/Forma.DOMQL.NET.Browser.Host/Forma.DOMQL.NET.Browser.Host.csproj" />
+    <Project Path="tests/Forma.DOMQL.NET.Browser.Tests/Forma.DOMQL.NET.Browser.Tests.csproj" />
 </Solution>

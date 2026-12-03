@@ -45,3 +45,9 @@ How DOMQL.NET is built to meet [its specification](../spec/README.md). It is DOM
 - **The connection** is tested through a fake browser that answers as DOMQL's connection does, on a single-threaded dispatcher that runs what is posted to it after what runs now, as a host's dispatcher does.
 - **The copy** passes DOMQL's conformance corpus, `tests/_conformance/change-sets.json` in the DOMQL checkout DOMQL.NET builds against, which DOMQL's JavaScript applier passes too.
 - **The browser module** is tested in Node, against DOMQL's sources in that checkout.
+- **The whole path** is checked in a real browser over a server's transport, as [D8](decisions.md#d8) records. A server-hosted application, started as a process of its own, serves the package's module and DOMQL's bundle from the package DOMQL.NET depends on. Its page carries out the operations and lists what .NET heard, and Playwright drives the page in headless Chromium as a reader does, with the mouse:
+  - a first snapshot and a change past the transport's message limit, which cross as streams;
+  - a press that moves the focus while a handler before it awaits a dialog, whose batch holds the focus change before it, found by the press through a watch that waits for no acknowledgment;
+  - a reaction carried out inside a press;
+  - a module loaded on request, whose event source .NET answers;
+  - an owner's disposal ending its continuous execution in the browser.

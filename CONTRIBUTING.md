@@ -24,11 +24,13 @@ You need:
 | `src/Forma.DOMQL.NET/` | The library, and its browser module in `wwwroot/` |
 | `tests/Forma.DOMQL.NET.Tests/` | The library's tests |
 | `tests/scripts/` | The browser module's tests |
+| `tests/Forma.DOMQL.NET.Browser.Host/` | The application the browser checks drive |
+| `tests/Forma.DOMQL.NET.Browser.Tests/` | The browser checks |
 | `spec/`, `docs/` | The specification, the design, the status and the decisions |
 
 ## Before opening a pull request
 
-Run `./build.ps1` from the repository root. It runs the browser module's tests, builds the solution with no warnings, runs the library's tests and checks the formatting. Run `./build.ps1 -Full` where a change reaches the package: it packs the package and checks it holds exactly the files `scripts/packages/nuget.files` lists.
+Run `./build.ps1 -Browser` from the repository root. It runs the browser module's tests, builds the solution with no warnings, runs the library's tests, checks the formatting, and runs the browser checks, which start the host application and drive its page in headless Chromium, installed through Playwright the first time. Run `./build.ps1 -Full -Browser` where a change reaches the package: it also packs the package and checks it holds exactly the files `scripts/packages/nuget.files` lists.
 
 In your pull request, explain the problem, the resulting behavior and how you verified the change.
 

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!-- DOMQL.NET's browser checks: the host application started, its page driven in Chromium, and what .NET heard read from it. Run by the gate's browser step, never by dotnet test. -->
+    <PropertyGroup>
+        <RootNamespace>Domql.Browser.Tests</RootNamespace>
+        <IsPackable>false</IsPackable>
+        <OutputType>Exe</OutputType>
+        <IsTestProject>false</IsTestProject>
+        <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="xunit.v3" Version="4.0.2" />
+        <PackageReference Include="Microsoft.Playwright" Version="1.64.1" />
+    </ItemGroup>
+
+    <!-- The host the checks start, built first; its assembly is started as a process of its own, never loaded into the checks'. -->
+    <ItemGroup>
+        <ProjectReference Include="..\Forma.DOMQL.NET.Browser.Host\Forma.DOMQL.NET.Browser.Host.csproj" ReferenceOutputAssembly="false" />
+    </ItemGroup>
+
+    <!-- Where the host's assembly is built, in forward slashes, which every platform's paths read. -->
+    <ItemGroup>
+        <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+            <_Parameter1>BrowserHost</_Parameter1>
+            <_Parameter2>$([System.String]::Copy('$(MSBuildThisFileDirectory)').Replace('\', '/'))../Forma.DOMQL.NET.Browser.Host/bin/$(Configuration)/$(TargetFramework)/Forma.DOMQL.NET.Browser.Host.dll</_Parameter2>
+        </AssemblyAttribute>
+    </ItemGroup>
+
+</Project>
