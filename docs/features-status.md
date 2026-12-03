@@ -23,4 +23,5 @@
 | Work | Waits for |
 | --- | --- |
 | A test that drives DOMQL.NET through a real browser and a .NET host, as DOMQL's full gate drives its packages | — |
-| A reaction's result reaching the subscription's handler beside its event, each mapped onto a type the host names | DOMQL's connection, which delivers a subscription's event alone, leaving each reaction's result in the browser || The package's dependency on DOMQL `1.0.0-preview.5`, whose connection carries a watch that waits for no acknowledgment, CI's DOMQL checkout at its tag, and the links to DOMQL's records at it | DOMQL's release of `1.0.0-preview.5` |
+| A reaction's result reaching the subscription's handler beside its event, each mapped onto a type the host names | DOMQL's connection, which delivers a subscription's event alone, leaving each reaction's result in the browser |
+| A watch's `reportOn`, the parts of its result whose change alone has a snapshot reported, which DOMQL's connection takes among a watch's options | A type for a path into a result, its field names and list indices |
