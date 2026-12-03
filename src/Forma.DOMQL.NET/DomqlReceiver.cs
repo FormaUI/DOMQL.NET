@@ -24,15 +24,29 @@ internal sealed class DomqlTransfer
     public IJSStreamReference? Stream { get; set; }
 }
 
-/// <summary>Where a connection finds DOMQL in the browser, and how much it reads of a delivery.</summary>
+/// <summary>The answers to a batch of requests as they crossed: the answers, or, beyond the browser's budget, a stream of their JSON.</summary>
+[SuppressMessage("Performance", "CA1812", Justification = "Microsoft.JSInterop creates it as it reads the result of requestAsync.")]
+internal sealed class DomqlAnswers
+{
+    /// <summary>The answers, where they crossed as data.</summary>
+    public JsonElement? Answers { get; set; }
+
+    /// <summary>A stream of the answers' JSON, as UTF-8, where they crossed as one.</summary>
+    public IJSStreamReference? Stream { get; set; }
+}
+
+/// <summary>Where a connection finds DOMQL in the browser, and how much it reads of what crosses back.</summary>
 public sealed class DomqlConnectionOptions
 {
     /// <summary>The module a connection imports and opens, as the package serves it.</summary>
     public string ModulePath { get; set; } = "./_content/domql.net/domql.dotnet.js";
 
-    /// <summary>The most a batch of deliveries crosses as data, in UTF-8 bytes, measured as a server's transport writes it, its JSON escaped once more; a larger one crosses as a stream.</summary>
+    /// <summary>
+    /// The most the answers to a batch of requests, or a batch of deliveries, cross as data, in UTF-8 bytes, measured as a server's transport writes them, their JSON escaped once more; larger ones cross as
+    /// a stream.
+    /// </summary>
     public int TextBudget { get; set; } = 16 * 1024;
 
-    /// <summary>The most bytes a connection reads of a batch that crossed as a stream; a larger one fails with <c>DOMQL5030</c>.</summary>
+    /// <summary>The most bytes a connection reads of answers or a batch of deliveries that crossed as a stream; larger ones fail with <c>DOMQL5030</c>.</summary>
     public long MaximumDeliverySize { get; set; } = 16 * 1024 * 1024;
 }

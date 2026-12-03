@@ -5,8 +5,8 @@
 import { domql } from '../domql/domql.js';
 
 /**
- * The most a batch of deliveries crosses as data, in UTF-8 bytes, measured as a server's transport writes it: the arguments' JSON, escaped once more as its message carries them as text. Beyond it, the batch
- * crosses as a stream of its JSON's UTF-8 bytes.
+ * The most the answers to a batch of requests, or a batch of deliveries, cross as data, in UTF-8 bytes, measured as a server's transport writes them: their JSON, escaped once more as its message carries
+ * them as text. Beyond it, they cross as a stream of their JSON's UTF-8 bytes.
  */
 const TEXT_BUDGET = 16 * 1024;
 
@@ -14,20 +14,22 @@ const encoder = new TextEncoder();
 
 /**
  * Opens a connection whose deliveries reach the receiver's `ReceiveAsync`, each batch as `{ deliveries }`, or as `{ stream }` beyond the budget, answering what the receiver answers; and answers the object .NET
- * carries its requests through.
+ * carries its requests through, whose `requestAsync` answers each batch of requests as `{ answers }`, or as `{ stream }` beyond the budget.
  * @param {{ invokeMethodAsync: (name: string, ...args: unknown[]) => Promise<unknown> }} receiver
  * @param {{ textBudget?: number }} [options]
  */
 export function connect(receiver, { textBudget = TEXT_BUDGET } = {}) {
-    const connection = domql.connect(deliveries => {
-        const json = JSON.stringify(deliveries);
-        const transfer = encoder.encode(JSON.stringify(json)).length <= textBudget ? { deliveries } : { stream: globalThis.DotNet.createJSStreamReference(encoder.encode(json)) };
+    /** A value as it crosses to .NET: under its name as data within the budget, and as a stream of its JSON's UTF-8 bytes beyond it. */
+    const crossing = (name, value) => {
+        const json = JSON.stringify(value);
 
-        return receiver.invokeMethodAsync('ReceiveAsync', transfer);
-    });
+        return encoder.encode(JSON.stringify(json)).length <= textBudget ? { [name]: value } : { stream: globalThis.DotNet.createJSStreamReference(encoder.encode(json)) };
+    };
+
+    const connection = domql.connect(deliveries => receiver.invokeMethodAsync('ReceiveAsync', crossing('deliveries', deliveries)));
 
     return {
-        requestAsync: requests => connection.requestAsync(requests),
+        requestAsync: async requests => crossing('answers', await connection.requestAsync(requests)),
         close: () => connection.close(),
     };
 }

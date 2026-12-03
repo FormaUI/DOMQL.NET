@@ -39,7 +39,7 @@ In this document:
 - **`DisposeAsync()`** closes the browser's side and ends every operation the connection started.
 - **`DomqlConnectionOptions`:**
   - `ModulePath`, where the module is served.
-  - `TextBudget`: the most a batch of deliveries crosses as data, 16 KB, in UTF-8 bytes as a server's transport writes it, its JSON escaped once more. A larger one crosses as a stream of its JSON's UTF-8 bytes, so a delivery is never refused for a transport's message size.
+  - `TextBudget`: the most the answers to a batch of requests, or a batch of deliveries, cross as data, 16 KB, in UTF-8 bytes as a server's transport writes them, their JSON escaped once more. Larger ones cross as a stream of their JSON's UTF-8 bytes, so neither a first result, nor a value, nor a delivery is refused for a transport's message size.
   - `MaximumDeliverySize`: the most bytes the connection reads of a stream, 16 MiB.
 
 <a id="dotnet-queries"></a>
@@ -121,7 +121,7 @@ A **`DomqlWatch<T>`** keeps a copy of its query's result, which each delivery br
 A **`DomqlException`** carries a failure's `Code`, its `Kind` and its `Location`, as DOMQL or Nexo reported it in the browser. `DomqlLocation` gives its `Node`, the JSON Pointer of the definition's node, its `Line`, `Column` and `Offset` in the text, the `Binding` it concerns, and the `Module`, `Type`, `Declaration` and `DeclarationKey` of a module's failure.
 
 - **A refused request** fails its operation: a watch's `ReadyAsync`, an execution's task, a handle's `Failed`.
-- **A batch that can't cross** fails each request it carried with `DOMQL5030`, the runtime's failure its inner exception.
+- **A batch that can't cross** fails each request it carried with `DOMQL5030`, the runtime's failure its inner exception. So do answers that can't be read, as answers past `MaximumDeliverySize` can't.
 - **A batch of deliveries that can't be read** is logged, every watch's copy skips change sets until its snapshot whole arrives, and every watch delivers it, once: a batch that can't be read while that refresh is under way, as a snapshot past `MaximumDeliverySize` is, refreshes nothing more until a batch is read. A handler's failure stays its own: the batch is acknowledged, and the deliveries after it are applied.
-- **A refused update** fails its handle, which ends in the browser too. So does a request whose batch could not cross, since the browser may have run it before its answer was lost.
+- **A refused update** fails its handle, which ends in the browser too. So does a request whose batch could not cross, or whose answer could not be read, since the browser may have run it before its answer was lost.
 - **DOMQL.NET's own codes:** `DOMQL5028`, a result its type can't hold; `DOMQL5029`, a change set that doesn't apply to the copy; and `DOMQL5030`, a batch that could not cross or be read. DOMQL's [errors](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/spec/errors.md) reserve them for DOMQL.NET.

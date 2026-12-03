@@ -255,7 +255,7 @@ public sealed class DomqlConnection : IAsyncDisposable
             }
             else
             {
-                read = JsonDocument.Parse(await ReadAsync(transfer.Stream).ConfigureAwait(true));
+                read = JsonDocument.Parse(await ReadAsync(transfer.Stream, "A batch of deliveries").ConfigureAwait(true));
                 deliveries = read.RootElement;
             }
 
@@ -440,12 +440,20 @@ public sealed class DomqlConnection : IAsyncDisposable
                 }
             }
 
-            var answers = await connection.InvokeAsync<JsonElement[]>("requestAsync", [requests]).ConfigureAwait(true);
+            var crossed = await connection.InvokeAsync<DomqlAnswers>("requestAsync", [requests]).ConfigureAwait(true);
+            var answers = crossed.Answers ?? JsonSerializer.Deserialize<JsonElement>(await ReadAsync(crossed.Stream, "The answers to a batch of requests").ConfigureAwait(true));
+
+            if (answers.ValueKind != JsonValueKind.Array)
+            {
+                throw new DomqlException("DOMQL5030", "evaluation", "The answers to a batch of requests crossed as something other than a list");
+            }
+
+            var count = answers.GetArrayLength();
 
             lock (_gate)
             {
                 // A query the browser made, answered with no error by the request its text crossed with, is named by its key alone from here on; one it refused crosses with its text again.
-                for (var index = 0; index < batch.Count && index < answers.Length; index++)
+                for (var index = 0; index < batch.Count && index < count; index++)
                 {
                     if (batch[index].CarriedQuery is { } key && !answers[index].TryGetProperty("error", out _))
                     {
@@ -456,7 +464,7 @@ public sealed class DomqlConnection : IAsyncDisposable
 
             for (var index = 0; index < batch.Count; index++)
             {
-                batch[index].Complete(index < answers.Length ? answers[index] : default);
+                batch[index].Complete(index < count ? answers[index] : default);
             }
         }
         catch (Exception error) when (error is not OutOfMemoryException)
@@ -505,19 +513,21 @@ public sealed class DomqlConnection : IAsyncDisposable
         }
     }
 
-    /// <summary>The text of a delivery that crossed as a stream, read up to the size the options accept.</summary>
-    private async Task<string> ReadAsync(IJSStreamReference? stream)
+    /// <summary>The text of answers or a batch of deliveries that crossed as a stream, read up to the size the options accept.</summary>
+    /// <param name="stream">The stream it crossed as.</param>
+    /// <param name="what">What crossed, as a failure names it.</param>
+    private async Task<string> ReadAsync(IJSStreamReference? stream, string what)
     {
         if (stream is null)
         {
-            throw new DomqlException("DOMQL5030", "evaluation", "A delivery crossed with neither its text nor a stream of it");
+            throw new DomqlException("DOMQL5030", "evaluation", $"{what} crossed with neither its text nor a stream of it");
         }
 
         try
         {
             if (stream.Length > _options.MaximumDeliverySize)
             {
-                throw new DomqlException("DOMQL5030", "evaluation", $"A delivery of {stream.Length} bytes is larger than the {_options.MaximumDeliverySize} the connection reads");
+                throw new DomqlException("DOMQL5030", "evaluation", $"{what} crossed as {stream.Length} bytes, more than the {_options.MaximumDeliverySize} the connection reads");
             }
 
             var content = await stream.OpenReadStreamAsync(_options.MaximumDeliverySize).ConfigureAwait(true);

@@ -6,7 +6,7 @@ How DOMQL.NET is built to meet [its specification](../spec/README.md). It is DOM
 
 | Part | What it does | Source |
 | --- | --- | --- |
-| The browser module | Opens DOMQL's connection, whose deliveries reach .NET: each batch as data within a budget, and as a stream beyond it | `src/Forma.DOMQL.NET/wwwroot/domql.dotnet.js`, served at `_content/domql.net/`, which imports DOMQL's bundle at `_content/domql/` |
+| The browser module | Opens DOMQL's connection, whose answers and deliveries reach .NET: each batch's as data within a budget, and as a stream beyond it | `src/Forma.DOMQL.NET/wwwroot/domql.dotnet.js`, served at `_content/domql.net/`, which imports DOMQL's bundle at `_content/domql/` |
 | The connection | Queues the requests of one turn and sends them as one call once the connection has opened, routes each answer and delivery to its handle, and names each query by its key once the browser has made it | `DomqlConnection`, `DomqlRequest`, `DomqlReceiver` |
 | Owners and handles | Start operations for an owner, end every one of them in one request, and drop what an earlier generation delivered | `DomqlOwner`, `DomqlHandle`, `DomqlRoute`, `DomqlWatch<T>`, `DomqlSubscription<T>`, `DomqlExecution` |
 | The copy | Applies change sets by DOMQL's rules, and maps the copy onto the query's type | `DomqlChangeSet`, `DomqlQuery<T>` |
@@ -15,6 +15,7 @@ How DOMQL.NET is built to meet [its specification](../spec/README.md). It is DOM
 
 - **.NET's side.** A request is queued as it is made. The first of a turn posts a flush to the synchronization context it was made in, so it runs once the turn ends: every watch, subscription and execution the turn starts crosses in one call. The flush waits for the connection to open, and takes what is queued then, so the requests made while the module imports cross with the first batch.
 - **The browser's side** is DOMQL's connection, which answers each batch once its task has ended and sends each task's deliveries together, as [its design](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/docs/domql-design.md#connections) sets out.
+- **Answers cross as deliveries do.** The answers to a batch of requests hold each watch's first snapshot and each value settled in the batch's task, which a page can make as large as any delivery. So they cross as data within the connection's budget and as a stream beyond it, measured as a batch of deliveries is, as [D4](decisions.md#d4) records.
 - **Answers and deliveries race.** The runtime orders no call's result before the calls the browser makes while it runs, so a delivery sent during a request's task may reach .NET before its answer. A watch holds such deliveries, and applies them in order after its answer's snapshot.
 
 ## Watches and their copies
@@ -34,7 +35,7 @@ How DOMQL.NET is built to meet [its specification](../spec/README.md). It is DOM
 ## Handles that end
 
 - **A refused start** ends the handle here alone: the browser started nothing.
-- **A refused update, or a request whose batch could not cross,** disposes the handle in the browser too, since the browser may have run it before its answer was lost.
+- **A refused update, or a request whose batch could not cross or whose answer could not be read,** disposes the handle in the browser too, since the browser may have run it before its answer was lost.
 - **An owner's name** is its own among the connection's owners until it is disposed, since a release names one owner alone.
 
 ## Tests

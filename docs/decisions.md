@@ -68,3 +68,21 @@ Each decision taken without stopping to ask, with why and what was declined, for
   - Applying a batch's state as it arrives while its handlers wait in turn. A handler that waited read state from after its event.
   - Holding each batch until the one before it is answered. A handler awaiting a dialog would hold the dialog's own events, a deadlock.
   - Answering a watch's change before the batch's handlers complete. DOMQL's connection settles a batch with one answer, so a watch that waits is answered with its batch's events; one a handler must not hold waits for no acknowledgment.
+
+<a id="d4"></a>
+
+## D4 — The answers to a batch of requests cross as a stream beyond the budget
+
+*December 3, 2026*
+
+- **Kind:** Contract, by the owner's direction, extending [D1](#d1)'s budget to answers.
+- **Decision:**
+  - The browser module answers `requestAsync` with `{ answers }` within the connection's `TextBudget`, and beyond it with `{ stream }`, a stream of the answers' JSON as UTF-8, measured as a batch of deliveries is.
+  - .NET reads that stream up to `MaximumDeliverySize`. Answers it can't read fail every request of the batch with `DOMQL5030`, and each handle the batch started ends in the browser too, as one whose batch could not cross does.
+- **Why:**
+  - A batch's answers hold each watch's first snapshot and each value settled in its task, which a page can make as large as any delivery: a list's every item, a text a reader typed, a document composed for printing.
+  - A server-hosted application's transport refuses a message past its limit, which is far below what a page can hold, and refusing the call fails every request it carried, though the browser has run them.
+- **Declined:**
+  - Raising the transport's message limit. It is the host's to set, and holds the whole value in one message.
+  - A stream for each answer. One call's answers settle together, in the order of its requests, so they cross together.
+  - A size limit of its own for answers. `MaximumDeliverySize` bounds what the connection reads of any stream, so one option names it.

@@ -5,6 +5,14 @@ Each release of DOMQL.NET's package, `formaui-net.DOMQL.NET`, newest first, with
 - **An entry is dated when its release is cut,** and reads *Unreleased* until then.
 - **A change a caller can notice** is listed in the newest entry while it is unreleased.
 
+<a id="v1-0-0-preview-2"></a>
+
+## `1.0.0-preview.2`
+
+*Unreleased · DOMQL `1.0.0-preview.5`*
+
+- The answers to a batch of requests cross as a stream beyond the connection's `TextBudget`, as a batch of deliveries does, so a large first snapshot or execution value is never refused for a transport's message size. Answers past `MaximumDeliverySize` fail their requests with `DOMQL5030`.
+
 <a id="v1-0-0-preview-1"></a>
 
 ## `1.0.0-preview.1`

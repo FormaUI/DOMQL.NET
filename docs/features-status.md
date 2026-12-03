@@ -12,6 +12,7 @@
 | Deliveries taken in the order they crossed, a streamed batch among them, none waiting for a handler | [Subscriptions and executions](../spec/README.md#dotnet-subscriptions) | Implemented |
 | Subscriptions whose handlers answer their events, and executions | [Subscriptions and executions](../spec/README.md#dotnet-subscriptions) | Implemented |
 | Failures with their code, kind and location | [Failures](../spec/README.md#dotnet-failures) | Implemented |
+| Answers and deliveries beyond the budget crossing as a stream, read up to the size the connection accepts | [The connection](../spec/README.md#dotnet-connection) | Implemented |
 
 <a id="remaining"></a>
 

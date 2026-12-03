@@ -57,14 +57,17 @@ internal sealed class FakeBrowser : IJSRuntime
     /// <summary>A batch of requests, as the connection wrote them, which the test answers.</summary>
     internal sealed class Batch(JsonArray requests)
     {
-        private readonly TaskCompletionSource<JsonElement[]> _answers = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource<DomqlAnswers> _answers = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public JsonArray Requests { get; } = requests;
 
-        public Task<JsonElement[]> Answers => _answers.Task;
+        public Task<DomqlAnswers> Answers => _answers.Task;
 
-        /// <summary>Answers the batch, one answer for each request, in order.</summary>
-        public void Answer(params string[] answers) => _answers.SetResult([.. answers.Select(answer => JsonDocument.Parse(answer).RootElement.Clone())]);
+        /// <summary>Answers the batch as data, one answer for each request, in order.</summary>
+        public void Answer(params string[] answers) => _answers.SetResult(new DomqlAnswers { Answers = JsonDocument.Parse($"[{string.Join(',', answers)}]").RootElement.Clone() });
+
+        /// <summary>Answers the batch as a stream of the answers' JSON, one answer for each request, in order, as the browser answers past its budget.</summary>
+        public void AnswerAsStream(params string[] answers) => _answers.SetResult(new DomqlAnswers { Stream = new FakeStream(Encoding.UTF8.GetBytes($"[{string.Join(',', answers)}]"), null) });
 
         /// <summary>Fails the batch, as a runtime that lost the browser does.</summary>
         public void Fail(Exception error) => _answers.SetException(error);

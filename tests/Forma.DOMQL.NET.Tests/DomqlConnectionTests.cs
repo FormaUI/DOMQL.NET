@@ -380,6 +380,46 @@ public sealed class DomqlConnectionTests : IAsyncDisposable
     });
 
     [Fact]
+    public Task Should_read_answers_that_crossed_as_a_stream() => _dispatcher.RunAsync(async () =>
+    {
+        var watch = _owner.Watch(CountQuery);
+        var executed = _owner.ExecuteAsync(DomqlQuery.Create<string>("panel.textContent"), cancellationToken: Token);
+        var batch = await _browser.NextBatchAsync();
+
+        batch.AnswerAsStream("""{"snapshot":{"count":11}}""", """{"value":"long"}""");
+
+        Assert.Equal(new Counted(11), await watch.ReadyAsync(Token));
+        Assert.Equal("long", await executed);
+
+        // The query its text crossed with is made, so a later request names it by its key.
+        _ = _owner.Watch(CountQuery);
+
+        Assert.Equal("1", (await _browser.NextBatchAsync()).Requests[0]!["query"]!.ToJsonString());
+    });
+
+    [Fact]
+    public Task Should_fail_each_request_whose_answers_crossed_as_more_than_the_connection_reads_ending_its_handle_in_the_browser_too() => _dispatcher.RunAsync(async () =>
+    {
+        var browser = new FakeBrowser();
+        var connection = new DomqlConnection(browser, new DomqlConnectionOptions { MaximumDeliverySize = 16 });
+
+        await using (connection)
+        {
+            var watch = connection.CreateOwner("panel").Watch(CountQuery);
+            var batch = await browser.NextBatchAsync();
+            var id = (long)batch.Requests[0]!["handle"]!;
+
+            batch.AnswerAsStream("""{"snapshot":{"count":11}}""");
+
+            var failure = await Assert.ThrowsAsync<DomqlException>(() => watch.ReadyAsync(Token));
+
+            Assert.Equal("DOMQL5030", failure.Code);
+            Assert.Equal("The answers to a batch of requests crossed as 27 bytes, more than the 16 the connection reads", failure.Message);
+            Assert.Equal($$"""[{"request":"dispose","handle":{{id}}}]""", (await browser.NextBatchAsync()).Requests.ToJsonString());
+        }
+    });
+
+    [Fact]
     public Task Should_fail_each_request_of_a_batch_that_could_not_cross() => _dispatcher.RunAsync(async () =>
     {
         var watch = _owner.Watch(CountQuery);

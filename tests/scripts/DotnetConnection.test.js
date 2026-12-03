@@ -35,7 +35,7 @@ describe('the connection a .NET application opens', () => {
     it('carries .NET\'s requests, and hands each batch of deliveries to the receiver\'s ReceiveAsync as data within the budget and as a stream of its UTF-8 bytes beyond it', async () => {
         const query = { key: 'count', text: '{ count = panel.children.count }' };
 
-        expect(await connection.requestAsync([{ request: 'watch', handle: 1, query, bindings: { panel }, options: { schedule: 'immediate' } }])).toEqual([{ snapshot: { count: 0 } }]);
+        expect(await connection.requestAsync([{ request: 'watch', handle: 1, query, bindings: { panel }, options: { schedule: 'immediate' } }])).toEqual({ answers: [{ snapshot: { count: 0 } }] });
 
         panel.append(document.createElement('b'));
         await nextTask();
@@ -47,5 +47,17 @@ describe('the connection a .NET application opens', () => {
         await nextTask();
 
         expect(calls[1]).toEqual(['ReceiveAsync', { stream: { utf8: `[{"handle":2,"generation":0,"changes":[{"op":"replace","path":"/label","value":"${'x'.repeat(200)}"}]}]` } }]);
+    });
+
+    it('answers a batch of requests as data within the budget and as a stream of its answers\' UTF-8 bytes beyond it', async () => {
+        const query = { key: 'label', text: '{ label = panel["data-label"] }' };
+
+        panel.setAttribute('data-label', 'short');
+
+        expect(await connection.requestAsync([{ request: 'watch', handle: 1, query, bindings: { panel }, options: { schedule: 'immediate' } }])).toEqual({ answers: [{ snapshot: { label: 'short' } }] });
+
+        panel.setAttribute('data-label', 'x'.repeat(200));
+
+        expect(await connection.requestAsync([{ request: 'evaluate', handle: 2, query: 'label', bindings: { panel } }])).toEqual({ stream: { utf8: `[{"value":{"label":"${'x'.repeat(200)}"}}]` } });
     });
 });
