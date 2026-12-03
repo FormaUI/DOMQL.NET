@@ -78,6 +78,7 @@ In this document:
 
 A **`DomqlWatch<T>`** keeps a copy of its query's result, which each delivery brings up to date.
 
+- **Its query** gives an object or a list that is never null, since the browser keeps the result as [live state](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/spec/results.md#live-state). Any other is refused with `DOMQL3001`, which `ReadyAsync()` throws: write `{ count = panel.children.count }` where the count alone is wanted.
 - **Its first result** arrives with its request's answer, which `ReadyAsync()` waits for. Where the first evaluation waits for a maintained member, its snapshot is delivered whole once it has one.
 - **Each change set** is applied to the copy as it arrives, by DOMQL's rules for [applying change sets](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/spec/results.md#results-change-sets), and the copy is mapped onto `T`. A delivery that overtakes the request's answer waits for it.
 - **The browser's next change set** crosses once the batch this one crossed in is answered, by default, after that batch's handlers have completed, so a watch has one delivery in flight. What arises meanwhile is joined, as [pacing](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/spec/connections.md#connections-pacing) sets out. A handler that awaits a dialog holds the next change of a watch whose change shares its batch until it completes.

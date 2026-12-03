@@ -35,7 +35,7 @@ public sealed class DomqlConnectionTests : IAsyncDisposable
     {
         _ = _owner.Watch(CountQuery, Bindings("first"));
         _ = _owner.Watch(CountQuery, Bindings("second"));
-        _ = _owner.Watch(DomqlQuery.Create<int>("panel.children.count"), Bindings("third"));
+        _ = _owner.Watch(DomqlQuery.Create<Counted>("panel { count = it.children.count }"), Bindings("third"));
 
         var batch = await _browser.NextBatchAsync();
 
@@ -43,7 +43,7 @@ public sealed class DomqlConnectionTests : IAsyncDisposable
         Assert.Equal(3, batch.Requests.Count);
         Assert.Equal("""{"key":1,"text":"{ count = panel.children.count }"}""", batch.Requests[0]!["query"]!.ToJsonString());
         Assert.Equal("1", batch.Requests[1]!["query"]!.ToJsonString());
-        Assert.Equal("""{"key":2,"text":"panel.children.count"}""", batch.Requests[2]!["query"]!.ToJsonString());
+        Assert.Equal("""{"key":2,"text":"panel { count = it.children.count }"}""", batch.Requests[2]!["query"]!.ToJsonString());
         Assert.Equal(["watch", "watch", "watch"], batch.Requests.Select(request => (string)request!["request"]!));
         Assert.Equal(["panel", "panel", "panel"], batch.Requests.Select(request => (string)request!["owner"]!));
         Assert.Equal(["first", "second", "third"], batch.Requests.Select(request => (string)request!["bindings"]!["panel"]!));
