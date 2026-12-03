@@ -1,6 +1,6 @@
 # Status
 
-**DOMQL.NET is in its first preview, `1.0.0-preview.1`, unreleased.** It implements [its specification](../spec/README.md) on DOMQL's connection, which DOMQL `1.0.0-preview.4` introduced. Its package depends on DOMQL's, `formaui-net.DOMQL`, from `1.0.0-preview.5`, whose connection carries a watch that waits for no acknowledgment, and CI runs its gate against a DOMQL checkout at that release's tag.
+**DOMQL.NET is in its first preview, `1.0.0-preview.1`, released.** It implements [its specification](../spec/README.md) on DOMQL's connection, which DOMQL `1.0.0-preview.4` introduced. Its package depends on DOMQL's, `formaui-net.DOMQL`, from `1.0.0-preview.5`, whose connection carries a watch that waits for no acknowledgment, and CI runs its gate against a DOMQL checkout at that release's tag.
 
 | Feature | Contract | State |
 | --- | --- | --- |
@@ -20,4 +20,3 @@
 | Work | Waits for |
 | --- | --- |
 | A test that drives DOMQL.NET through a real browser and a .NET host, as DOMQL's full gate drives its packages | — |
-| The first release, `1.0.0-preview.1`, by [FormaUI Versioning](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/releases.md) | The rest |

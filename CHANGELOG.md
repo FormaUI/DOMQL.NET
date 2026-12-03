@@ -9,7 +9,7 @@ Each release of DOMQL.NET's package, `formaui-net.DOMQL.NET`, newest first, with
 
 ## `1.0.0-preview.1`
 
-*Unreleased · DOMQL `1.0.0-preview.5`*
+*December 3, 2026 · DOMQL `1.0.0-preview.5`*
 
 - The first preview: DOMQL from a .NET application, over DOMQL's connection. `services.AddDomql()` registers a `DomqlConnection` for each browser runtime. Owners end every operation they started in one call. Watches keep a copy of their result by change sets, mapped onto a type. Subscriptions hand each event to a handler that may answer it, and executions run once or continuously. The operations one turn starts cross in one call.
 - A watch whose options set `WaitForAcknowledgment = false` has each change cross with the browser task it happened in, in order with the events after it.
