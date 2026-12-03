@@ -1,6 +1,6 @@
 # Decisions
 
-Each decision taken without stopping to ask, with why and what was declined, for review. DOMQL's own decisions, which DOMQL.NET builds on, are [DOMQL's](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.4/docs/decisions.md).
+Each decision taken without stopping to ask, with why and what was declined, for review. DOMQL's own decisions, which DOMQL.NET builds on, are [DOMQL's](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/docs/decisions.md).
 
 <a id="d1"></a>
 
@@ -52,7 +52,7 @@ Each decision taken without stopping to ask, with why and what was declined, for
 
 *December 3, 2026*
 
-- **Kind:** Contract, beside DOMQL's D121, which DOMQL `1.0.0-preview.5` will carry.
+- **Kind:** Contract, beside DOMQL's [D121](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/docs/decisions.md#d121).
 - **Decision:**
   - `DomqlWatchOptions.WaitForAcknowledgment`, true by default, asks DOMQL's connection for a watch that waits for none where it is false, as the request's field, `waitForAcknowledgment`, is named: each change crosses with its browser task, in order with the events after it.
   - Batches are taken in the order they cross. A batch is read, a stream among them, then taken once the batch before it has been.

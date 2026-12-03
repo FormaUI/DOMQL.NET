@@ -1,6 +1,6 @@
 # DOMQL.NET design
 
-How DOMQL.NET is built to meet [its specification](../spec/README.md). It is DOMQL's own host of a [connection](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.4/spec/connections.md), and keeps a copy of each result its watches deliver, as [keeping a copy of a result](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.4/spec/results.md#results-keeping-a-copy) sets out.
+How DOMQL.NET is built to meet [its specification](../spec/README.md). It is DOMQL's own host of a [connection](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/spec/connections.md), and keeps a copy of each result its watches deliver, as [keeping a copy of a result](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/spec/results.md#results-keeping-a-copy) sets out.
 
 ## Parts
 
@@ -14,7 +14,7 @@ How DOMQL.NET is built to meet [its specification](../spec/README.md). It is DOM
 ## A turn, a task
 
 - **.NET's side.** A request is queued as it is made. The first of a turn posts a flush to the synchronization context it was made in, so it runs once the turn ends: every watch, subscription and execution the turn starts crosses in one call. The flush waits for the connection to open, and takes what is queued then, so the requests made while the module imports cross with the first batch.
-- **The browser's side** is DOMQL's connection, which answers each batch once its task has ended and sends each task's deliveries together, as [its design](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.4/docs/domql-design.md#connections) sets out.
+- **The browser's side** is DOMQL's connection, which answers each batch once its task has ended and sends each task's deliveries together, as [its design](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/docs/domql-design.md#connections) sets out.
 - **Answers and deliveries race.** The runtime orders no call's result before the calls the browser makes while it runs, so a delivery sent during a request's task may reach .NET before its answer. A watch holds such deliveries, and applies them in order after its answer's snapshot.
 
 ## Watches and their copies

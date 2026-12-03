@@ -133,8 +133,7 @@ public sealed record DomqlWatchOptions
 
     /// <summary>
     /// Whether a change waits while the one before it is unacknowledged, joined to those that arise meanwhile, as it does by default. A watch that waits for no acknowledgment crosses each change with the browser
-    /// task it happened in, in order with the events after it, as a handler that acts on an event by the watch's state needs; each change then costs a delivery. DOMQL's connection carries it from DOMQL
-    /// 1.0.0-preview.5; an earlier one has every watch wait.
+    /// task it happened in, in order with the events after it, as a handler that acts on an event by the watch's state needs; each change then costs a delivery.
     /// </summary>
     public bool WaitForAcknowledgment { get; init; } = true;
 

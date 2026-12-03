@@ -30,7 +30,7 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.JSInterop" Version="11.0.0" />
         <!-- DOMQL's package, which serves the bundle the browser module imports at _content/domql/; its version is the DOMQL release DOMQL.NET builds against, which CI checks DOMQL out at. -->
-        <PackageReference Include="formaui-net.DOMQL" Version="1.0.0-preview.4" />
+        <PackageReference Include="formaui-net.DOMQL" Version="1.0.0-preview.5" />
         <InternalsVisibleTo Include="Forma.DOMQL.NET.Tests" />
     </ItemGroup>
 

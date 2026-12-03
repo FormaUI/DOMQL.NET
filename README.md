@@ -2,7 +2,7 @@
 
 DOMQL.NET runs [DOMQL](https://github.com/FormaUI/DOMQL) queries from a .NET application. It watches the DOM, subscribes to its events and carries out executions in the browser, and keeps a typed copy of each result in .NET. It is published by FormaUI, beside DOMQL and Forma.
 
-> **Preview, unreleased.** DOMQL.NET's first preview, `1.0.0-preview.1`, runs over the connection DOMQL's release `1.0.0-preview.4` brings, which its package depends on. See [the status](docs/features-status.md).
+> **Preview, unreleased.** DOMQL.NET's first preview, `1.0.0-preview.1`, runs over DOMQL's connection, and its package depends on DOMQL's release `1.0.0-preview.5`. See [the status](docs/features-status.md).
 
 ```csharp
 builder.Services.AddDomql();
