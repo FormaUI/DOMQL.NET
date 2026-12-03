@@ -119,3 +119,21 @@ Each decision taken without stopping to ask, with why and what was declined, for
 - **Declined:**
   - A handler that receives each reaction's result. Nothing would fill it until DOMQL's connection carries the results.
   - Refusing reactions beside a throttle in .NET. The browser refuses it with `DOMQL2018` at the subscription, as it refuses every option it reads.
+
+<a id="d7"></a>
+
+## D7 — An owner loads modules, and a query that imports one waits for the load to complete
+
+*December 3, 2026*
+
+- **Kind:** Contract.
+- **Decision:**
+  - `owner.LoadModulesAsync(modules, cancellationToken)` takes the modules' names, and `owner.LoadModulesAsync(query, cancellationToken)` a query whose imports name them, sending its text as `modules`, which the browser's `loadModulesAsync` reads for its imports. Each sends the connection's `load` request, and completes once every module is loaded.
+  - A query that imports a module loaded on request starts once its load has completed.
+- **Why:**
+  - The browser carries out a batch's requests in order as it arrives, and a load's modules load after them, so a query in the load's own batch is refused with `DOMQL3007`, as the browser module's tests show. Waiting for the load costs one crossing, once for each module in a document's life.
+  - A load is the connection's request of an owner, as an execution is, so it is the owner's operation, and the owner's disposal ends its wait.
+  - A query whose imports name its modules needs no list kept beside it in step with its text.
+- **Declined:**
+  - Holding a turn's requests after a load until it completes, so a load and the query after it start in one turn. It would order requests by what they import, which .NET doesn't read, and hold requests that import nothing.
+  - A load on the connection. Every request the connection carries is an owner's, and a load reaches no module of its own.

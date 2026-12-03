@@ -1,5 +1,7 @@
 namespace Domql;
 
+using System.Text.Json;
+
 /// <summary>
 /// Who carries operations out, as a component that starts them: the browser gives each implementation an operation reaches its name, as <c>env.owner</c>, and a command reaches the behavior running for it.
 /// Disposing it ends every operation it started, in one request.
@@ -77,6 +79,33 @@ public sealed class DomqlOwner : IAsyncDisposable
     public Task<T> EvaluateAsync<T>(DomqlQuery<T> query, IReadOnlyDictionary<string, object?>? bindings = null, CancellationToken cancellationToken = default) =>
         StartResult("evaluate", query, bindings, cancellationToken);
 
+    /// <summary>
+    /// Loads the modules named through the loaders the browser registered for them, completing once each is loaded, after which a query that imports one is carried out. Cancelling stops the wait alone.
+    /// </summary>
+    public Task LoadModulesAsync(IEnumerable<string> modules, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(modules);
+
+        List<string> names = [.. modules];
+
+        foreach (var name in names)
+        {
+            ArgumentException.ThrowIfNullOrEmpty(name, nameof(modules));
+        }
+
+        return StartLoad(names, cancellationToken);
+    }
+
+    /// <summary>
+    /// Loads the modules a query imports through the loaders the browser registered for them, completing once each is loaded, after which the query is carried out. Cancelling stops the wait alone.
+    /// </summary>
+    public Task LoadModulesAsync(DomqlQuery query, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+
+        return StartLoad(query.Text, cancellationToken);
+    }
+
     /// <summary>Ends every operation the owner started, in the browser in one request and here; disposing again does nothing.</summary>
     public async ValueTask DisposeAsync()
     {
@@ -116,6 +145,21 @@ public sealed class DomqlOwner : IAsyncDisposable
         ObjectDisposedException.ThrowIf(_isDisposed, this);
 
         return new DomqlResult<T>(this, kind, query, bindings).WaitAsync(cancellationToken);
+    }
+
+    /// <summary>A load of the modules a list names, or a query's text imports, as the browser's <c>loadModulesAsync</c> reads either.</summary>
+    private Task<JsonElement> StartLoad(object modules, CancellationToken cancellationToken)
+    {
+        ObjectDisposedException.ThrowIf(_isDisposed, this);
+
+        return new DomqlResult<JsonElement>(this, static value => value, (route, settle) =>
+        {
+            var request = DomqlRouting.CreateRequest(route, 0, "load", null, null, settle);
+
+            request.Fields["modules"] = modules;
+
+            return request;
+        }).WaitAsync(cancellationToken);
     }
 }
 

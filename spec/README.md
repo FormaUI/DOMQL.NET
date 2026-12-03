@@ -66,10 +66,12 @@ In this document:
 | `owner.Run(query, bindings, options)` | A `DomqlExecution` | `query.run` |
 | `owner.ExecuteAsync(query, bindings, cancellationToken)` | Its result | `query.executeAsync` |
 | `owner.EvaluateAsync(query, bindings, cancellationToken)` | Its result | `query.evaluateAsync` |
+| `owner.LoadModulesAsync(modules, cancellationToken)`, the modules' names or a query whose imports name them | Completes once each is loaded | `domql.loadModulesAsync` |
 | `owner.DisposeAsync()` | — | Ends every operation the owner started, in one request |
 
 - **Each starts at once.** An operation starts as its call returns. Its request crosses as the turn that made it ends, with every other request of that turn, in one call.
-- **Cancelling** an `ExecuteAsync` or an `EvaluateAsync` stops the wait alone. The execution has started in the browser.
+- **Cancelling** an `ExecuteAsync`, an `EvaluateAsync` or a `LoadModulesAsync` stops the wait alone. The operation has started in the browser.
+- **Modules loaded on request.** A query that imports a module the browser loads on request, through a loader registered with `domql.registerModuleLoader`, is refused with `DOMQL3007` until the module is loaded, as [loading a module on request](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/spec/vocabulary.md#extension-modules-loading) sets out. So the query starts once `LoadModulesAsync` has completed: the browser carries out a batch's requests in order as it arrives, and a load completes after them, so a query that crosses in the load's own batch is refused. A module that can't be loaded fails the load with `DOMQL5023`, and one with no loader with `DOMQL4015`.
 - **A handle** is a watch, a subscription or an execution. `DisposeAsync()` ends it in the browser and here. A handle whose connection is gone has ended already.
 
 <a id="dotnet-watches"></a>

@@ -11,6 +11,7 @@ Each release of DOMQL.NET's package, `formaui-net.DOMQL.NET`, newest first, with
 
 *Unreleased · DOMQL `1.0.0-preview.5`*
 
+- `owner.LoadModulesAsync` loads modules the browser loads on request, named or imported by a query, and completes once each is loaded, after which a query that imports one is carried out.
 - `DomqlSubscribeOptions.Reactions` lists once executions, each a `DomqlReaction` of a query and its bindings, which the browser carries out as it hears each event, inside the event's delivery, so each has the user's activation.
 - A watch's `RefreshAsync` takes `DomqlRefreshOptions`, whose `Resample` has every maintained observation its last evaluation read take a new sample before it evaluates, as an intersection watched after a load needs.
 - The answers to a batch of requests cross as a stream beyond the connection's `TextBudget`, as a batch of deliveries does, so a large first snapshot or execution value is never refused for a transport's message size. Answers past `MaximumDeliverySize` fail their requests with `DOMQL5030`.

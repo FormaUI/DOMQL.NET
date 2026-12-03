@@ -92,21 +92,30 @@ public sealed class DomqlExecution : DomqlHandle
     }
 }
 
-/// <summary>A once execution or an evaluation: answered with its request where the browser settled it in the request's task, and delivered once it settles otherwise.</summary>
+/// <summary>
+/// A once execution, an evaluation or a load of modules: answered with its request where the browser settled it in the request's task, and delivered once it settles otherwise.
+/// </summary>
 internal sealed class DomqlResult<T> : IDomqlRoute
 {
-    private readonly DomqlQuery<T> _query;
+    private readonly Func<JsonElement, T> _map;
     private readonly TaskCompletionSource<T> _result = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool _isEnded;
 
+    /// <summary>A once execution or an evaluation of the query, its result mapped onto <typeparamref name="T"/>.</summary>
     public DomqlResult(DomqlOwner owner, string kind, DomqlQuery<T> query, IReadOnlyDictionary<string, object?>? bindings)
+        : this(owner, query.Map, (route, settle) => DomqlRouting.CreateRequest(route, 0, kind, query, bindings, settle))
     {
-        _query = query;
+    }
+
+    /// <summary>An operation whose request the function given creates for the route and the function its answer is handed to, its result mapped as given.</summary>
+    public DomqlResult(DomqlOwner owner, Func<JsonElement, T> map, Func<IDomqlRoute, Action<JsonElement>, DomqlRequest> createRequest)
+    {
+        _map = map;
         Owner = owner;
         Id = owner.Connection.CreateHandleId();
         owner.Connection.Register(this);
 
-        _ = ObserveAsync(owner.Connection.SendAsync(DomqlRouting.CreateRequest(this, 0, kind, query, bindings, Settle)));
+        _ = ObserveAsync(owner.Connection.SendAsync(createRequest(this, Settle)));
     }
 
     public long Id { get; }
@@ -169,7 +178,7 @@ internal sealed class DomqlResult<T> : IDomqlRoute
         {
             try
             {
-                _result.TrySetResult(_query.Map(value));
+                _result.TrySetResult(_map(value));
             }
             catch (DomqlException mappingError)
             {

@@ -426,6 +426,41 @@ public sealed class DomqlConnectionTests : IAsyncDisposable
     });
 
     [Fact]
+    public Task Should_load_the_modules_a_list_names_or_a_query_imports_completing_once_each_is_loaded() => _dispatcher.RunAsync(async () =>
+    {
+        var named = _owner.LoadModulesAsync(["Unread", "Badges"], Token);
+        var imported = _owner.LoadModulesAsync(DomqlQuery.Create<int>("import Unread\npanel:unread"), Token);
+        var batch = await _browser.NextBatchAsync();
+        var importing = (long)batch.Requests[1]!["handle"]!;
+
+        Assert.Equal(
+            $$"""[{"request":"load","handle":{{(long)batch.Requests[0]!["handle"]!}},"owner":"panel","generation":0,"modules":["Unread","Badges"]},{"request":"load","handle":{{importing}},"owner":"panel","generation":0,"modules":"import Unread\npanel:unread"}]""",
+            batch.Requests.ToJsonString());
+
+        batch.Answer("""{"value":null}""", """{"pending":true}""");
+        await named;
+
+        Assert.False(imported.IsCompleted);
+
+        await _browser.DeliverAsync($$"""[{"handle":{{importing}},"value":null}]""");
+        await imported;
+    });
+
+    [Fact]
+    public Task Should_fail_a_load_with_the_browser_s_failure_and_refuse_a_name_that_is_empty() => _dispatcher.RunAsync(async () =>
+    {
+        Assert.Throws<ArgumentException>(() => { _ = _owner.LoadModulesAsync(["Unread", ""], Token); });
+
+        var loading = _owner.LoadModulesAsync(["Unread"], Token);
+
+        (await _browser.NextBatchAsync()).Answer("""{"error":{"code":"DOMQL5023","kind":"evaluation","message":"The module 'Unread' failed to load: offline","location":{"module":"Unread"}}}""");
+
+        var failure = await Assert.ThrowsAsync<DomqlException>(() => loading);
+
+        Assert.Equal(("DOMQL5023", "Unread"), (failure.Code, failure.Location.Module));
+    });
+
+    [Fact]
     public Task Should_end_every_operation_of_an_owner_in_one_request() => _dispatcher.RunAsync(async () =>
     {
         var watch = _owner.Watch(CountQuery);

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, it, expect } from 'vitest';
+import { domql } from '../domql/domql.js';
 import { connect } from '../../src/Forma.DOMQL.NET/wwwroot/domql.dotnet.js';
 
 /** Settles once the current task and those it queued at once have run. */
@@ -77,6 +78,27 @@ describe('the connection a .NET application opens', () => {
         } finally {
             reacting.close();
         }
+    });
+
+    it('loads the modules a load names once its batch has been carried out, so a query importing one crosses in a later batch', async () => {
+        domql.registerModuleLoader('Unread', async () => domql.createModule('Unread', {
+            types: [{
+                name: 'UnreadElements',
+                kind: 'extension',
+                target: 'Domql.Element',
+                members: [{ name: 'unread', kind: 'property', result: 'Number', updates: { changes: 'constant', reads: 'fresh' }, impl: ({ receiver }) => Number(receiver.getAttribute('data-unread')) }],
+            }],
+        }));
+        panel.setAttribute('data-unread', '7');
+
+        const query = { key: 'unread', text: 'import Unread\npanel:unread' };
+        const crossed = await connection.requestAsync([{ request: 'load', handle: 1, modules: ['Unread'] }, { request: 'evaluate', handle: 2, query, bindings: { panel } }]);
+        const together = crossed.answers ?? JSON.parse(crossed.stream.utf8);
+
+        // A batch's requests are carried out in order as it arrives, and a load completes after them, so the query beside it is refused.
+        expect(together[0]).toEqual({ value: null });
+        expect(together[1].error).toMatchObject({ code: 'DOMQL3007' });
+        expect(await connection.requestAsync([{ request: 'evaluate', handle: 3, query, bindings: { panel } }])).toEqual({ answers: [{ value: 7 }] });
     });
 
     it('answers a batch of requests as data within the budget and as a stream of its answers\' UTF-8 bytes beyond it', async () => {
