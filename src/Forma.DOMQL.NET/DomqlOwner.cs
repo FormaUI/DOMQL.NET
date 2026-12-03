@@ -20,9 +20,9 @@ public sealed class DomqlOwner : IAsyncDisposable
     internal DomqlConnection Connection { get; }
 
     /// <summary>
-    /// Watches a query: its first snapshot arrives with its request's answer, as <see cref="DomqlWatch{T}.ReadyAsync"/> waits for, and each change after it is applied to the watch's copy, the next one sent
-    /// only once the browser has heard the batch it crossed in answered. <paramref name="changed"/> is called with each result once it is applied, one call at a time, with the latest where several arrived
-    /// meanwhile.
+    /// Watches a query: its first snapshot arrives with its request's answer, as <see cref="DomqlWatch{T}.ReadyAsync"/> waits for, and each change after it is applied to the watch's copy, the next one sent,
+    /// unless <see cref="DomqlWatchOptions.WaitForAcknowledgment"/> is false, only once the browser has heard the batch it crossed in answered. <paramref name="changed"/> is called with each result once it is
+    /// applied, one call at a time, with the latest where several arrived meanwhile.
     /// </summary>
     public DomqlWatch<T> Watch<T>(DomqlQuery<T> query, IReadOnlyDictionary<string, object?>? bindings = null, Func<T, Task>? changed = null, DomqlWatchOptions? options = null)
     {
@@ -119,7 +119,7 @@ public sealed class DomqlOwner : IAsyncDisposable
     }
 }
 
-/// <summary>How a watch evaluates, as <c>query.watch</c>'s options say.</summary>
+/// <summary>How a watch evaluates, as <c>query.watch</c>'s options say, and how its changes cross.</summary>
 public sealed record DomqlWatchOptions
 {
     /// <summary>When it evaluates after a change: <c>frame</c>, the default, at the next animation frame; <c>immediate</c>, at once; or <c>delayed</c>, once <see cref="Delay"/> has passed without another.</summary>
@@ -130,6 +130,13 @@ public sealed record DomqlWatchOptions
 
     /// <summary>Whether it accepts members whose observations miss some changes.</summary>
     public bool AcceptPartialObservation { get; init; }
+
+    /// <summary>
+    /// Whether a change waits while the one before it is unacknowledged, joined to those that arise meanwhile, as it does by default. A watch that waits for no acknowledgment crosses each change with the browser
+    /// task it happened in, in order with the events after it, as a handler that acts on an event by the watch's state needs; each change then costs a delivery. DOMQL's connection carries it from DOMQL
+    /// 1.0.0-preview.5; an earlier one has every watch wait.
+    /// </summary>
+    public bool WaitForAcknowledgment { get; init; } = true;
 
     /// <summary>Hears each failure of an evaluation, and of a result its type can't hold; the connection's logger hears them where none is given.</summary>
     public Func<DomqlException, Task>? Failed { get; init; }

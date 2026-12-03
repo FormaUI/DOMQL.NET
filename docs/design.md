@@ -27,8 +27,8 @@ How DOMQL.NET is built to meet [its specification](../spec/README.md). It is DOM
 ## Events
 
 - **.NET awaits an event's handler** before it answers the batch, so the event's acknowledgment in the browser follows the handler, and its answer answers the event source.
-- **Taken in order, waiting for no handler.** Batches are taken in the order they cross: each is read, a stream among them, then taken once the batch before it has been. Each delivery is taken at its place, a watch's change applied, a value settled, a handler started, and none waits for a handler to complete. So a handler that awaits a dialog holds no change that crossed after it, and every delivery applies in the order it crossed, as [D3](decisions.md#d3) records.
-- **What a handler still holds.** A batch is answered once its handlers have completed, so a watch whose change shares a batch with a handler awaiting a dialog sends its next change only once the dialog closes.
+- **Taken in order, waiting for no handler.** Batches are taken in the order they cross: each is read, a stream among them, then taken once the batch before it has been. Each delivery is taken at its place, a watch's change applied, a value settled, a handler started, and none waits for a handler to complete. So a handler that awaits a dialog holds no change that crossed after it, and the changes of a watch that waits for no acknowledgment, several of which may be in flight, apply in the order they crossed, as [D3](decisions.md#d3) records.
+- **What a handler still holds.** A batch is answered once its handlers have completed, so a watch that waits for its acknowledgment, whose change shares a batch with a handler awaiting a dialog, sends its next change only once the dialog closes. A watch a handler must not hold waits for no acknowledgment.
 - **A handler's failure stays its own.** The batch is acknowledged, and the deliveries after it are applied; the connection's logger hears the failure.
 
 ## Handles that end

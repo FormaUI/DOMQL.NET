@@ -197,11 +197,24 @@ public sealed class DomqlConnectionTests : IAsyncDisposable
     });
 
     [Fact]
+    public Task Should_ask_for_a_watch_that_waits_for_no_acknowledgment_and_leave_one_that_waits_as_the_browser_paces_it() => _dispatcher.RunAsync(async () =>
+    {
+        _ = _owner.Watch(CountQuery, Bindings("focus"), options: new DomqlWatchOptions { Schedule = "immediate", WaitForAcknowledgment = false });
+        _ = _owner.Watch(CountQuery, Bindings("panel"));
+
+        var batch = await _browser.NextBatchAsync();
+
+        Assert.False((bool)batch.Requests[0]!["waitForAcknowledgment"]!);
+        Assert.Equal("""{"schedule":"immediate"}""", batch.Requests[0]!["options"]!.ToJsonString());
+        Assert.Null(batch.Requests[1]!["waitForAcknowledgment"]);
+    });
+
+    [Fact]
     public Task Should_take_each_delivery_at_its_place_so_a_handler_finds_the_state_before_its_event_and_none_waits_for_another() => _dispatcher.RunAsync(async () =>
     {
         var slow = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var heard = new List<string>();
-        var watch = _owner.Watch(CountQuery, Bindings("focus"));
+        var watch = _owner.Watch(CountQuery, Bindings("focus"), options: new DomqlWatchOptions { WaitForAcknowledgment = false });
         DomqlWatch<Counted>? watched = null;
         var subscription = _owner.Subscribe(DomqlQuery.Create<string>("panel:presses()"), null, async (string press) =>
         {
@@ -247,7 +260,7 @@ public sealed class DomqlConnectionTests : IAsyncDisposable
     public Task Should_take_a_batch_after_one_that_crossed_before_it_as_a_stream_still_being_read() => _dispatcher.RunAsync(async () =>
     {
         var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var watch = _owner.Watch(CountQuery);
+        var watch = _owner.Watch(CountQuery, options: new DomqlWatchOptions { WaitForAcknowledgment = false });
         var batch = await _browser.NextBatchAsync();
         var id = (long)batch.Requests[0]!["handle"]!;
 

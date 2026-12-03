@@ -49,6 +49,12 @@ public sealed class DomqlWatch<T> : DomqlHandle, IDomqlWatch
         var request = CreateRequest("watch", query, bindings, Answered);
 
         request.Fields["options"] = OptionsOf(options);
+
+        if (!options.WaitForAcknowledgment)
+        {
+            request.Fields["waitForAcknowledgment"] = false;
+        }
+
         _ = ObserveAsync(owner.Connection.SendAsync(request));
     }
 

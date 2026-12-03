@@ -48,21 +48,23 @@ Each decision taken without stopping to ask, with why and what was declined, for
 
 <a id="d3"></a>
 
-## D3 — Deliveries are taken in order, none waiting for a handler
+## D3 — Deliveries are taken in order, none waiting for a handler, and a watch can wait for no acknowledgment
 
 *December 3, 2026*
 
-- **Kind:** Contract, refining how [D1](#d1) takes a batch's deliveries.
+- **Kind:** Contract, beside DOMQL's D121, which DOMQL `1.0.0-preview.5` will carry.
 - **Decision:**
+  - `DomqlWatchOptions.WaitForAcknowledgment`, true by default, asks DOMQL's connection for a watch that waits for none where it is false, as the request's field, `waitForAcknowledgment`, is named: each change crosses with its browser task, in order with the events after it.
   - Batches are taken in the order they cross. A batch is read, a stream among them, then taken once the batch before it has been.
   - Each delivery is taken at its place: a watch's change applied, a value settled, an event's handler started. None waits for a handler to complete. A batch is answered once its handlers have.
   - A delivery that is no object naming its handle by a number is answered with null. A batch that can't be read, or that the browser hears rejected, leaves every watch's copy uncertain until a refresh brings its snapshot, since a later change set may follow one it missed.
 - **Why:**
+  - A press or a key that acts on where the focus went needs the focus's every change before it. A watch's change could wait for its acknowledgment while an event crossed at once.
   - Taken at its place, a handler finds every delivery before its event applied, and none after it, until it first awaits; a watch whose request is still unanswered applies its deliveries once it is.
-  - Taken in the order they crossed, deliveries apply in that order, a streamed batch's among them.
+  - A watch that waits for no acknowledgment may have several deliveries in flight. Taken in the order they crossed, its changes apply in that order, a streamed batch's among them.
   - A .NET UI framework's own event handlers start the same way: each as its event arrives, whatever handler before it still awaits.
 - **Declined:**
   - Each handler of a batch waiting for the one before it, as DOMQL.NET did before this decision. A watch's change after a handler awaiting a dialog waited for the dialog, and a handler that waited behind another read the state from after its own event. Handlers of different batches never waited for each other, so the rule held only within one browser task.
   - Applying a batch's state as it arrives while its handlers wait in turn. A handler that waited read state from after its event.
   - Holding each batch until the one before it is answered. A handler awaiting a dialog would hold the dialog's own events, a deadlock.
-  - Answering a watch's change before the batch's handlers complete. DOMQL's connection settles a batch with one answer, so a watch is answered with its batch's events.
+  - Answering a watch's change before the batch's handlers complete. DOMQL's connection settles a batch with one answer, so a watch that waits is answered with its batch's events; one a handler must not hold waits for no acknowledgment.

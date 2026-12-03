@@ -80,7 +80,8 @@ A **`DomqlWatch<T>`** keeps a copy of its query's result, which each delivery br
 
 - **Its first result** arrives with its request's answer, which `ReadyAsync()` waits for. Where the first evaluation waits for a maintained member, its snapshot is delivered whole once it has one.
 - **Each change set** is applied to the copy as it arrives, by DOMQL's rules for [applying change sets](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.4/spec/results.md#results-change-sets), and the copy is mapped onto `T`. A delivery that overtakes the request's answer waits for it.
-- **The browser's next change set** crosses once the batch this one crossed in is answered, after that batch's handlers have completed, so a watch has one delivery in flight. What arises meanwhile is joined, as [pacing](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.4/spec/connections.md#connections-pacing) sets out. A handler that awaits a dialog holds the next change of a watch whose change shares its batch until it completes.
+- **The browser's next change set** crosses once the batch this one crossed in is answered, by default, after that batch's handlers have completed, so a watch has one delivery in flight. What arises meanwhile is joined, as [pacing](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.4/spec/connections.md#connections-pacing) sets out. A handler that awaits a dialog holds the next change of a watch whose change shares its batch until it completes.
+- **A watch that waits for no acknowledgment,** `WaitForAcknowledgment = false` in its options, has each change cross with the browser task it happened in, joined to none, whatever handler its batch is still running. So a handler that acts on an event by the watch's `Current`, as a press acts on where the focus went, finds every change the watch evaluated before the event, once the watch's request is answered, and under the `immediate` schedule the state as it was then. Each change costs a delivery. DOMQL's connection carries it from DOMQL `1.0.0-preview.5`; an earlier one has every watch wait.
 - **`changed`** is called with each result once it is applied, one call at a time, with the latest where several arrived meanwhile. A handler that throws is reported to the connection's logger, and the copy stands.
 - **`Current`**, **`HasCurrent`**, **`Status`** and **`Error`** read the copy: `Pending`, `Ready`, `Failed` or `Disposed`. A failed evaluation, or a result `T` can't hold, sets `Error` and `Failed`. The current result stands until the next result applied.
 - **`UpdateAsync(bindings)`** watches with other bindings. Its next result is the first of the new ones, and a delivery made with the old ones is dropped by its generation.
@@ -106,6 +107,7 @@ A **`DomqlWatch<T>`** keeps a copy of its query's result, which each delivery br
 | --- | --- |
 | Starts any number of operations in one turn | 1, its answers holding each watch's first result |
 | A watch's change | 1, the deliveries of one browser task together |
+| A change of a watch that waits for no acknowledgment | 1 for each browser task with a change, each change a delivery of its own, with the other deliveries of its task |
 | A subscription's event | 1, with the other deliveries of its task |
 | An execution that settles in its request's task | 1 |
 | Ends every operation of an owner | 1 |
