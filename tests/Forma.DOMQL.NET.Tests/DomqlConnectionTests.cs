@@ -197,6 +197,122 @@ public sealed class DomqlConnectionTests : IAsyncDisposable
     });
 
     [Fact]
+    public Task Should_take_each_delivery_at_its_place_so_a_handler_finds_the_state_before_its_event_and_none_waits_for_another() => _dispatcher.RunAsync(async () =>
+    {
+        var slow = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var heard = new List<string>();
+        var watch = _owner.Watch(CountQuery, Bindings("focus"));
+        DomqlWatch<Counted>? watched = null;
+        var subscription = _owner.Subscribe(DomqlQuery.Create<string>("panel:presses()"), null, async (string press) =>
+        {
+            heard.Add($"{press} sees {watched!.Current!.Count}");
+
+            if (press == "first")
+            {
+                await slow.Task;
+            }
+
+            heard.Add($"{press} done");
+        });
+        var batch = await _browser.NextBatchAsync();
+        var watchId = (long)batch.Requests[0]!["handle"]!;
+        var subscriptionId = (long)batch.Requests[1]!["handle"]!;
+
+        watched = watch;
+        batch.Answer("""{"snapshot":{"count":1}}""", "{}");
+        await watch.ReadyAsync(Token);
+
+        // The first press's handler waits; the press after it starts at its place, before the change after it, and the change applies without waiting for either.
+        var first = _browser.DeliverAsync($$"""[{"handle":{{subscriptionId}},"generation":0,"event":"first"},{"handle":{{subscriptionId}},"generation":0,"event":"between"},{"handle":{{watchId}},"generation":0,"changes":[{"op":"replace","path":"/count","value":2}]}]""");
+
+        Assert.Equal(new Counted(2), watch.Current);
+        Assert.Equal(["first sees 1", "between sees 1", "between done"], heard);
+
+        var second = _browser.DeliverAsync($$"""[{"handle":{{watchId}},"generation":0,"changes":[{"op":"replace","path":"/count","value":3}]},{"handle":{{subscriptionId}},"generation":0,"event":"second"}]""");
+
+        Assert.Equal("[null,null]", (await second).ToJsonString());
+        Assert.Equal(new Counted(3), watch.Current);
+        Assert.Equal(["first sees 1", "between sees 1", "between done", "second sees 3", "second done"], heard);
+        Assert.False(first.IsCompleted);
+
+        // The first batch is answered once its handlers have completed.
+        slow.SetResult();
+
+        Assert.Equal("[null,null,null]", (await first).ToJsonString());
+        Assert.Equal("first done", heard[^1]);
+        Assert.False(subscription.IsDisposed);
+    });
+
+    [Fact]
+    public Task Should_take_a_batch_after_one_that_crossed_before_it_as_a_stream_still_being_read() => _dispatcher.RunAsync(async () =>
+    {
+        var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var watch = _owner.Watch(CountQuery);
+        var batch = await _browser.NextBatchAsync();
+        var id = (long)batch.Requests[0]!["handle"]!;
+
+        batch.Answer("""{"snapshot":{"count":1}}""");
+        await watch.ReadyAsync(Token);
+
+        var streamed = _browser.DeliverAsync($$"""[{"handle":{{id}},"generation":0,"changes":[{"op":"replace","path":"/count","value":2}]}]""", asStream: true, opened.Task);
+        var inline = _browser.DeliverAsync($$"""[{"handle":{{id}},"generation":0,"changes":[{"op":"replace","path":"/count","value":3}]}]""");
+
+        Assert.Equal(new Counted(1), watch.Current);
+        Assert.False(inline.IsCompleted);
+
+        opened.SetResult();
+        await streamed;
+        await inline;
+
+        Assert.Equal(new Counted(3), watch.Current);
+        Assert.Null(watch.Error);
+    });
+
+    [Fact]
+    public Task Should_settle_a_result_and_hear_an_execution_s_failure_at_their_place_and_skip_a_handle_a_handler_before_it_ended() => _dispatcher.RunAsync(async () =>
+    {
+        var slow = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var heard = new List<string>();
+        DomqlSubscription<string>? later = null;
+        var first = _owner.Subscribe(DomqlQuery.Create<string>("panel:presses()"), null, async (string press) =>
+        {
+            heard.Add($"{press} starts");
+            _ = later!.DisposeAsync().AsTask();
+            await slow.Task;
+            heard.Add($"{press} ends");
+        });
+
+        later = _owner.Subscribe(DomqlQuery.Create<string>("panel:presses()"), null, (string press) =>
+        {
+            heard.Add($"{press} starts");
+
+            return Task.CompletedTask;
+        });
+
+        var execution = _owner.Run(DomqlQuery.Create("""panel.ownClass({ name = "dragging" })"""), Bindings("panel"), new DomqlExecutionOptions { Failed = error => { heard.Add(error.Code); return Task.CompletedTask; } });
+        var scrolled = _owner.ExecuteAsync(DomqlQuery.Create<bool>("""panel.scrollTo({ block = 300, behavior = "smooth" })"""), Bindings("panel"), Token);
+        var batch = await _browser.NextBatchAsync();
+        var firstId = (long)batch.Requests[0]!["handle"]!;
+        var laterId = (long)batch.Requests[1]!["handle"]!;
+        var executionId = (long)batch.Requests[2]!["handle"]!;
+        var scrollingId = (long)batch.Requests[3]!["handle"]!;
+
+        batch.Answer("{}", "{}", "{}", """{"pending":true}""");
+
+        var answered = _browser.DeliverAsync($$"""[{"handle":{{firstId}},"generation":0,"event":"one"},{"handle":{{laterId}},"generation":0,"event":"two"},{"handle":{{executionId}},"generation":0,"error":{"code":"DOMQL5016","kind":"evaluation","message":"gone"} },{"handle":{{scrollingId}},"value":true}]""");
+
+        Assert.True(await scrolled);
+        Assert.Equal(["one starts", "DOMQL5016"], heard);
+
+        slow.SetResult();
+
+        Assert.Equal("[null,null,null,null]", (await answered).ToJsonString());
+        Assert.Equal(["one starts", "DOMQL5016", "one ends"], heard);
+        Assert.True(later.IsDisposed);
+        Assert.False(execution.IsDisposed);
+    });
+
+    [Fact]
     public Task Should_settle_an_execution_with_its_answer_or_with_its_delivery_where_it_was_pending() => _dispatcher.RunAsync(async () =>
     {
         var focused = _owner.ExecuteAsync(DomqlQuery.Create<bool>("field.focus()"), Bindings("field"), Token);
@@ -336,6 +452,36 @@ public sealed class DomqlConnectionTests : IAsyncDisposable
         await _browser.DeliverAsync("[{\"handle\":", asStream: true);
 
         Assert.Equal("""[{"request":"refresh"}]""", (await _browser.NextBatchAsync()).Requests.ToJsonString());
+
+        // The copy missed what the batch held, so it skips change sets until its snapshot whole arrives.
+        await _browser.DeliverAsync($$$"""[{"handle":{{{id}}},"generation":0,"changes":[{"op":"replace","path":"/count","value":9}]}]""");
+
+        Assert.Equal(new Counted(2), watch.Current);
+
+        await _browser.DeliverAsync($$$"""[{"handle":{{{id}}},"generation":0,"snapshot":{"count":4}},{"handle":{{{id}}},"generation":0,"changes":[{"op":"replace","path":"/count","value":5}]}]""");
+
+        Assert.Equal(new Counted(5), watch.Current);
+    });
+
+    [Fact]
+    public Task Should_answer_a_malformed_delivery_with_null_and_take_the_batches_after_it() => _dispatcher.RunAsync(async () =>
+    {
+        var watch = _owner.Watch(CountQuery);
+        var batch = await _browser.NextBatchAsync();
+        var id = (long)batch.Requests[0]!["handle"]!;
+
+        batch.Answer("""{"snapshot":{"count":1}}""");
+        await watch.ReadyAsync(Token);
+
+        var answers = await _browser.DeliverAsync($$$"""[null,1,{"handle":null},{"handle":"one"},{"handle":{{{id}}},"generation":0,"changes":[{"op":"replace","path":"/count","value":2}]}]""");
+
+        Assert.Equal("[null,null,null,null,null]", answers.ToJsonString());
+        Assert.Equal(new Counted(2), watch.Current);
+
+        await _browser.DeliverAsync($$$"""[{"handle":{{{id}}},"generation":0,"changes":[{"op":"replace","path":"/count","value":3}]}]""");
+
+        Assert.Equal(new Counted(3), watch.Current);
+        Assert.False(_browser.HasBatch);
     });
 
     [Fact]

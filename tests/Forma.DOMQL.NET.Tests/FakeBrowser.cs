@@ -34,11 +34,11 @@ internal sealed class FakeBrowser : IJSRuntime
     /// <summary>Whether a batch arrived that no test has read.</summary>
     public bool HasBatch => _batches.Reader.TryPeek(out _);
 
-    /// <summary>Delivers the deliveries given, as one batch of the browser's task, answering what the connection answers.</summary>
-    public async Task<JsonArray> DeliverAsync(string deliveries, bool asStream = false)
+    /// <summary>Delivers the deliveries given, as one batch of the browser's task, answering what the connection answers; one sent as a stream opens once <paramref name="opened"/> completes, where it is given.</summary>
+    public async Task<JsonArray> DeliverAsync(string deliveries, bool asStream = false, Task? opened = null)
     {
         var receiver = _receiver ?? throw new InvalidOperationException("The connection has not opened");
-        var transfer = asStream ? new DomqlTransfer { Stream = new FakeStream(Encoding.UTF8.GetBytes(deliveries)) } : new DomqlTransfer { Deliveries = JsonDocument.Parse(deliveries).RootElement.Clone() };
+        var transfer = asStream ? new DomqlTransfer { Stream = new FakeStream(Encoding.UTF8.GetBytes(deliveries), opened) } : new DomqlTransfer { Deliveries = JsonDocument.Parse(deliveries).RootElement.Clone() };
         var answers = await receiver.Value.ReceiveAsync(transfer).ConfigureAwait(false);
 
         return JsonSerializer.SerializeToNode(answers, JsonSerializerOptions.Web)!.AsArray();
@@ -111,14 +111,21 @@ internal sealed class FakeBrowser : IJSRuntime
     }
 
     /// <summary>A batch that crossed as a stream.</summary>
-    private sealed class FakeStream(byte[] content) : IJSStreamReference
+    private sealed class FakeStream(byte[] content, Task? opened) : IJSStreamReference
     {
         public long Length => content.Length;
 
         public bool IsDisposed { get; private set; }
 
         public ValueTask<Stream> OpenReadStreamAsync(long maxAllowedSize = 512000, CancellationToken cancellationToken = default) =>
-            ValueTask.FromResult<Stream>(new MemoryStream(content));
+            opened is null ? ValueTask.FromResult<Stream>(new MemoryStream(content)) : new ValueTask<Stream>(OpenLaterAsync());
+
+        private async Task<Stream> OpenLaterAsync()
+        {
+            await opened!.ConfigureAwait(false);
+
+            return new MemoryStream(content);
+        }
 
         public ValueTask DisposeAsync()
         {

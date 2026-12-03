@@ -3,8 +3,8 @@ namespace Domql;
 using System.Text.Json;
 
 /// <summary>
-/// A subscription to an event source: each event the browser delivers is mapped onto <typeparamref name="T"/> and handed to its handler as it arrives, never behind another's acknowledgment; the event is
-/// acknowledged in the browser once the handler has completed, with what it answers where the source declares <c>answers</c>.
+/// A subscription to an event source: each event the browser delivers is mapped onto <typeparamref name="T"/> and handed to its handler as it is taken, in the order the batches crossed, never behind
+/// another's acknowledgment or handler; the event is acknowledged in the browser once the handler has completed, with what it answers where the source declares <c>answers</c>.
 /// </summary>
 /// <typeparam name="T">What each event maps onto.</typeparam>
 public sealed class DomqlSubscription<T> : DomqlHandle

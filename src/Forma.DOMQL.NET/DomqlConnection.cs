@@ -31,6 +31,9 @@ public sealed class DomqlConnection : IAsyncDisposable
     private bool _isDisposed;
     private bool _isRefreshingUnread;
 
+    /// <summary>What completes once the latest batch received has been taken: each batch is taken once the one before it has been, for the connection's life. It never faults.</summary>
+    private Task _taken = Task.CompletedTask;
+
     /// <summary>A connection through the JavaScript runtime given, which opens as its first request crosses.</summary>
     /// <param name="jsRuntime">The runtime of the browser it reaches.</param>
     /// <param name="options">Where it finds DOMQL, and how much it reads of a delivery.</param>
@@ -199,10 +202,47 @@ public sealed class DomqlConnection : IAsyncDisposable
     }
 
     /// <summary>
-    /// The deliveries of one browser task, applied in the order they happened, each answered: a subscription's event with its handler's answer, anything else with null. A delivery to a handle that has ended is
-    /// answered with null and goes no further.
+    /// The deliveries of one browser task, each answered: a subscription's event with its handler's answer, anything else with null. The batch is taken after every batch that crossed before it, once it is
+    /// read, and answered once its handlers have completed.
     /// </summary>
     internal async Task<object?[]> ReceiveAsync(DomqlTransfer transfer)
+    {
+        // The batch claims its place first, so batches received at once, as a runtime that calls back on more than one thread delivers them, are taken in the order they were received.
+        var taken = new TaskCompletionSource();
+        var before = Interlocked.Exchange(ref _taken, taken.Task);
+
+        try
+        {
+            (object?[] Answers, Task Handled) took;
+
+            try
+            {
+                took = await TakeAsync(before, transfer).ConfigureAwait(true);
+            }
+            finally
+            {
+                taken.SetResult();
+            }
+
+            await took.Handled.ConfigureAwait(true);
+
+            return took.Answers;
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            // A batch the browser hears rejected leaves its watches waiting for a refresh, which every watch is given, its copy uncertain until its snapshot arrives.
+            Unsettle();
+
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Reads a batch, then takes it once the batch before it has been taken, so batches are taken in the order they crossed, one that crosses as a stream among them. Each delivery is taken at its place: a
+    /// watch's change applied, an operation's value settled, an event's handler started. None waits for a handler to complete, so a handler finds every delivery before its event applied, and none after it,
+    /// until it first awaits. Answers the batch's answers, and what completes once its handlers have. A delivery to a handle that has ended, by then, is answered with null and goes no further.
+    /// </summary>
+    private async Task<(object?[] Answers, Task Handled)> TakeAsync(Task before, DomqlTransfer transfer)
     {
         JsonDocument? read = null;
         JsonElement deliveries;
@@ -228,31 +268,31 @@ public sealed class DomqlConnection : IAsyncDisposable
         {
             read?.Dispose();
 
-            // A batch that can't be read leaves every copy uncertain, so each watch delivers its snapshot whole; the batch is acknowledged, answering nothing. One refresh at a time: a batch that can't be
-            // read while one is under way, as a snapshot past the size the connection reads is, refreshes nothing more until a batch is read.
+            // A batch that can't be read leaves every copy uncertain; the batch is acknowledged, answering nothing.
             DomqlLog.BatchUnread(_logger, error);
+            Unsettle();
 
-            if (!_isRefreshingUnread)
-            {
-                _isRefreshingUnread = true;
-                _ = RefreshQuietlyAsync();
-            }
+            // Taken in its turn all the same, so no batch after it is taken before one before it.
+            await before.ConfigureAwait(true);
 
-            return [];
+            return ([], Task.CompletedTask);
         }
-
-        _isRefreshingUnread = false;
 
         using var reading = read;
 
+        await before.ConfigureAwait(true);
+
+        _isRefreshingUnread = false;
+
         var answers = new object?[deliveries.GetArrayLength()];
+        List<Task>? handlers = null;
         var index = 0;
 
         foreach (var delivery in deliveries.EnumerateArray())
         {
             IDomqlRoute? handle = null;
 
-            if (delivery.TryGetProperty("handle", out var id) && id.TryGetInt64(out var handleId))
+            if (delivery.ValueKind == JsonValueKind.Object && delivery.TryGetProperty("handle", out var id) && id.ValueKind == JsonValueKind.Number && id.TryGetInt64(out var handleId))
             {
                 lock (_gate)
                 {
@@ -262,21 +302,56 @@ public sealed class DomqlConnection : IAsyncDisposable
 
             if (handle is not null)
             {
-                try
+                var delivered = DeliverAsync(handle, delivery.Clone(), answers, index);
+
+                if (!delivered.IsCompletedSuccessfully)
                 {
-                    answers[index] = await handle.DeliverAsync(delivery.Clone()).ConfigureAwait(true);
-                }
-                catch (Exception error) when (error is not OutOfMemoryException)
-                {
-                    // A handler's failure stays its own: the batch is acknowledged, and the deliveries after it applied.
-                    DomqlLog.HandlerFailed(_logger, handle.Id, error);
+                    (handlers ??= []).Add(delivered);
                 }
             }
 
             index++;
         }
 
-        return answers;
+        return (answers, handlers is null ? Task.CompletedTask : Task.WhenAll(handlers));
+    }
+
+    /// <summary>
+    /// Leaves every watch's copy uncertain, so each skips change sets until its snapshot whole arrives, which one refresh of every watch brings. One refresh at a time: a batch that can't be read while one is
+    /// under way, as a snapshot past the size the connection reads is, refreshes nothing more until a batch is read.
+    /// </summary>
+    private void Unsettle()
+    {
+        IDomqlWatch[] watches;
+
+        lock (_gate)
+        {
+            watches = [.. _handles.Values.OfType<IDomqlWatch>()];
+        }
+
+        foreach (var watch in watches)
+        {
+            watch.MarkUncertain();
+        }
+
+        if (!_isRefreshingUnread)
+        {
+            _isRefreshingUnread = true;
+            _ = RefreshQuietlyAsync();
+        }
+    }
+
+    /// <summary>Takes a delivery, its answer kept at its place; a handler's failure stays its own, so the batch is acknowledged and the deliveries after it applied.</summary>
+    private async Task DeliverAsync(IDomqlRoute handle, JsonElement delivery, object?[] answers, int index)
+    {
+        try
+        {
+            answers[index] = await handle.DeliverAsync(delivery).ConfigureAwait(true);
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            DomqlLog.HandlerFailed(_logger, handle.Id, error);
+        }
     }
 
     /// <summary>Refreshes every watch, as a batch that can't be read asks, where the connection can still carry the request.</summary>

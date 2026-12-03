@@ -18,6 +18,13 @@ internal interface IDomqlRoute
     void End();
 }
 
+/// <summary>A watch, as the connection reaches every watch it runs.</summary>
+internal interface IDomqlWatch
+{
+    /// <summary>Leaves its copy uncertain, as a delivery it may have missed does: it skips change sets until its snapshot whole arrives.</summary>
+    void MarkUncertain();
+}
+
 /// <summary>What every operation's requests and deliveries share: the fields a request names it by, and what an answer or a delivery holds.</summary>
 internal static class DomqlRouting
 {

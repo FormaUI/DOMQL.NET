@@ -24,7 +24,7 @@ public enum DomqlWatchStatus
 /// with its request's answer; a delivery that overtakes that answer waits for it. A change set that doesn't apply to the copy makes the copy uncertain, and the watch asks for its snapshot whole.
 /// </summary>
 /// <typeparam name="T">What its result maps onto.</typeparam>
-public sealed class DomqlWatch<T> : DomqlHandle
+public sealed class DomqlWatch<T> : DomqlHandle, IDomqlWatch
 {
     private readonly DomqlQuery<T> _query;
     private readonly Func<T, Task>? _changed;
@@ -211,6 +211,8 @@ public sealed class DomqlWatch<T> : DomqlHandle
             Fail(error);
         }
     }
+
+    void IDomqlWatch.MarkUncertain() => _isUncertain = true;
 
     private void Replace(JsonElement snapshot)
     {

@@ -8,6 +8,7 @@
 | Queries mapped onto types: source-generated, by reflection, or as JSON | [Queries and their results](../spec/README.md#dotnet-queries) | Implemented |
 | Owners, whose disposal ends every operation they started in one request | [Owners and operations](../spec/README.md#dotnet-operations) | Implemented |
 | Watches keeping a copy by change sets, one delivery in flight | [Watches](../spec/README.md#dotnet-watches) | Implemented |
+| Deliveries taken in the order they crossed, a streamed batch among them, none waiting for a handler | [Subscriptions and executions](../spec/README.md#dotnet-subscriptions) | Implemented |
 | Subscriptions whose handlers answer their events, and executions | [Subscriptions and executions](../spec/README.md#dotnet-subscriptions) | Implemented |
 | Failures with their code, kind and location | [Failures](../spec/README.md#dotnet-failures) | Implemented |
 

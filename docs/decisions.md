@@ -45,3 +45,24 @@ Each decision taken without stopping to ask, with why and what was declined, for
   - The .NET half versions apart from DOMQL: a change to its API is no change to DOMQL's contract.
   - The connection is DOMQL's API for every host, of which DOMQL.NET is one.
 - **Declined:** Moving the connection too. DOMQL would keep no API for a host across a boundary, and DOMQL.NET would reach into DOMQL's internals.
+
+<a id="d3"></a>
+
+## D3 — Deliveries are taken in order, none waiting for a handler
+
+*December 3, 2026*
+
+- **Kind:** Contract, refining how [D1](#d1) takes a batch's deliveries.
+- **Decision:**
+  - Batches are taken in the order they cross. A batch is read, a stream among them, then taken once the batch before it has been.
+  - Each delivery is taken at its place: a watch's change applied, a value settled, an event's handler started. None waits for a handler to complete. A batch is answered once its handlers have.
+  - A delivery that is no object naming its handle by a number is answered with null. A batch that can't be read, or that the browser hears rejected, leaves every watch's copy uncertain until a refresh brings its snapshot, since a later change set may follow one it missed.
+- **Why:**
+  - Taken at its place, a handler finds every delivery before its event applied, and none after it, until it first awaits; a watch whose request is still unanswered applies its deliveries once it is.
+  - Taken in the order they crossed, deliveries apply in that order, a streamed batch's among them.
+  - A .NET UI framework's own event handlers start the same way: each as its event arrives, whatever handler before it still awaits.
+- **Declined:**
+  - Each handler of a batch waiting for the one before it, as DOMQL.NET did before this decision. A watch's change after a handler awaiting a dialog waited for the dialog, and a handler that waited behind another read the state from after its own event. Handlers of different batches never waited for each other, so the rule held only within one browser task.
+  - Applying a batch's state as it arrives while its handlers wait in turn. A handler that waited read state from after its event.
+  - Holding each batch until the one before it is answered. A handler awaiting a dialog would hold the dialog's own events, a deadlock.
+  - Answering a watch's change before the batch's handlers complete. DOMQL's connection settles a batch with one answer, so a watch is answered with its batch's events.

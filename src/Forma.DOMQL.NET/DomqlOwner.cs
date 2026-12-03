@@ -20,8 +20,9 @@ public sealed class DomqlOwner : IAsyncDisposable
     internal DomqlConnection Connection { get; }
 
     /// <summary>
-    /// Watches a query: its first snapshot arrives with its request's answer, as <see cref="DomqlWatch{T}.ReadyAsync"/> waits for, and each change after it is applied to the watch's copy, the next one sent only
-    /// once the browser has heard it applied. <paramref name="changed"/> is called with each result once it is applied, one call at a time, with the latest where several arrived meanwhile.
+    /// Watches a query: its first snapshot arrives with its request's answer, as <see cref="DomqlWatch{T}.ReadyAsync"/> waits for, and each change after it is applied to the watch's copy, the next one sent
+    /// only once the browser has heard the batch it crossed in answered. <paramref name="changed"/> is called with each result once it is applied, one call at a time, with the latest where several arrived
+    /// meanwhile.
     /// </summary>
     public DomqlWatch<T> Watch<T>(DomqlQuery<T> query, IReadOnlyDictionary<string, object?>? bindings = null, Func<T, Task>? changed = null, DomqlWatchOptions? options = null)
     {

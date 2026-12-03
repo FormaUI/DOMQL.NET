@@ -19,14 +19,16 @@ How DOMQL.NET is built to meet [its specification](../spec/README.md). It is DOM
 
 ## Watches and their copies
 
-- **.NET applies, then acknowledges.** A watch applies a change set to its copy, a `JsonNode`, and maps it onto the query's type before the batch is acknowledged. Its handler is called after, one call at a time, with the latest result, so a slow handler never holds the next change set, and never sees a copy partly applied.
+- **.NET applies, then acknowledges.** A watch applies a change set to its copy, a `JsonNode`, and maps it onto the query's type before the batch is acknowledged. Its `changed` handler is called after, one call at a time, with the latest result, so a slow `changed` handler never holds the next change set, and never sees a copy partly applied.
 - **An uncertain copy.** A change set that doesn't apply makes the copy uncertain. The watch asks for its snapshot whole, and skips change sets until it arrives.
-- **A batch that can't be read** refreshes every watch, once: one that can't be read while that refresh is under way, as a snapshot past the size the connection reads is, refreshes nothing more until a batch is read.
+- **A batch that can't be read,** or one whose taking fails, so that the browser hears it rejected, leaves every copy uncertain, skipping change sets until its snapshot arrives, and refreshes every watch, once: one that can't be read while that refresh is under way, as a snapshot past the size the connection reads is, refreshes nothing more until a batch is read.
 - **Reconnecting.** A host whose connection to the browser resumes calls `RefreshAsync`, which has every watch deliver its snapshot whole in one request.
 
 ## Events
 
 - **.NET awaits an event's handler** before it answers the batch, so the event's acknowledgment in the browser follows the handler, and its answer answers the event source.
+- **Taken in order, waiting for no handler.** Batches are taken in the order they cross: each is read, a stream among them, then taken once the batch before it has been. Each delivery is taken at its place, a watch's change applied, a value settled, a handler started, and none waits for a handler to complete. So a handler that awaits a dialog holds no change that crossed after it, and every delivery applies in the order it crossed, as [D3](decisions.md#d3) records.
+- **What a handler still holds.** A batch is answered once its handlers have completed, so a watch whose change shares a batch with a handler awaiting a dialog sends its next change only once the dialog closes.
 - **A handler's failure stays its own.** The batch is acknowledged, and the deliveries after it are applied; the connection's logger hears the failure.
 
 ## Handles that end
