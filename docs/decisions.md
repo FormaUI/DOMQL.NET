@@ -86,3 +86,18 @@ Each decision taken without stopping to ask, with why and what was declined, for
   - Raising the transport's message limit. It is the host's to set, and holds the whole value in one message.
   - A stream for each answer. One call's answers settle together, in the order of its requests, so they cross together.
   - A size limit of its own for answers. `MaximumDeliverySize` bounds what the connection reads of any stream, so one option names it.
+
+<a id="d5"></a>
+
+## D5 — A watch's refresh takes an options record
+
+*December 3, 2026*
+
+- **Kind:** Contract.
+- **Decision:** `DomqlWatch<T>.RefreshAsync(DomqlRefreshOptions? options = null)`, whose `Resample` asks the connection's `refresh` request to `resample`. The connection's own `RefreshAsync()`, which a host calls as its connection to the browser resumes, takes none.
+- **Why:**
+  - DOMQL's `refreshAsync(options?)` takes its options as an object, and each of DOMQL.NET's operations takes its options as a record named for it, so a later option of the request joins the record without another overload.
+  - A host refreshes every watch after its connection resumed to have each snapshot again; nothing it reads lags behind a change it made, so it has no sample to take anew.
+- **Declined:**
+  - `RefreshAsync(bool resample = false)`. A Boolean reads as nothing at a call that doesn't name it, and a second option would need another parameter.
+  - `refreshAsync`'s `signal`. The request is answered as it is carried out, its snapshot delivered after, so it has no wait to cancel.

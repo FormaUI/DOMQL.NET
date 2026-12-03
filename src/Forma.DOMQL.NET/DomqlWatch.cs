@@ -92,12 +92,20 @@ public sealed class DomqlWatch<T> : DomqlHandle, IDomqlWatch
         return sent;
     }
 
-    /// <summary>Evaluates the query now, and has its snapshot delivered whole, changed or not, so a copy that may have missed a change is brought up to date.</summary>
-    public Task RefreshAsync()
+    /// <summary>
+    /// Evaluates the query now, and has its snapshot delivered whole, changed or not, so a copy that may have missed a change is brought up to date; with <see cref="DomqlRefreshOptions.Resample"/>, once every
+    /// maintained observation its last evaluation read has taken a new sample.
+    /// </summary>
+    public Task RefreshAsync(DomqlRefreshOptions? options = null)
     {
         ObjectDisposedException.ThrowIf(IsDisposed, this);
 
         var request = CreateRequest("refresh", null, null, _ => { });
+
+        if (options?.Resample == true)
+        {
+            request.Fields["resample"] = true;
+        }
 
         return Owner.Connection.SendAsync(request);
     }

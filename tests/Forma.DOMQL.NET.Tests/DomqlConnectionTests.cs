@@ -160,6 +160,36 @@ public sealed class DomqlConnectionTests : IAsyncDisposable
     });
 
     [Fact]
+    public Task Should_refresh_a_watch_asking_for_new_samples_first_where_its_options_say_so() => _dispatcher.RunAsync(async () =>
+    {
+        var watch = _owner.Watch(CountQuery);
+        var batch = await _browser.NextBatchAsync();
+        var id = (long)batch.Requests[0]!["handle"]!;
+
+        batch.Answer("""{"snapshot":{"count":1}}""");
+        await watch.ReadyAsync(Token);
+
+        var plain = watch.RefreshAsync();
+        var refresh = await _browser.NextBatchAsync();
+
+        Assert.Equal($$"""[{"request":"refresh","handle":{{id}},"owner":"panel","generation":0}]""", refresh.Requests.ToJsonString());
+
+        refresh.Answer("{}");
+        await plain;
+
+        var resampled = watch.RefreshAsync(new DomqlRefreshOptions { Resample = true });
+        var resampling = await _browser.NextBatchAsync();
+
+        Assert.Equal($$"""[{"request":"refresh","handle":{{id}},"owner":"panel","generation":0,"resample":true}]""", resampling.Requests.ToJsonString());
+
+        resampling.Answer("{}");
+        await resampled;
+        await _browser.DeliverAsync($$$"""[{"handle":{{{id}}},"generation":0,"snapshot":{"count":4}}]""");
+
+        Assert.Equal(new Counted(4), watch.Current);
+    });
+
+    [Fact]
     public Task Should_fail_a_refused_watch_with_the_browser_s_code_kind_and_location() => _dispatcher.RunAsync(async () =>
     {
         var watch = _owner.Watch(CountQuery);

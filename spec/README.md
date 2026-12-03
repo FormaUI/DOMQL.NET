@@ -86,7 +86,7 @@ A **`DomqlWatch<T>`** keeps a copy of its query's result, which each delivery br
 - **`changed`** is called with each result once it is applied, one call at a time, with the latest where several arrived meanwhile. A handler that throws is reported to the connection's logger, and the copy stands.
 - **`Current`**, **`HasCurrent`**, **`Status`** and **`Error`** read the copy: `Pending`, `Ready`, `Failed` or `Disposed`. A failed evaluation, or a result `T` can't hold, sets `Error` and `Failed`. The current result stands until the next result applied.
 - **`UpdateAsync(bindings)`** watches with other bindings. Its next result is the first of the new ones, and a delivery made with the old ones is dropped by its generation.
-- **`RefreshAsync()`** has the watch deliver its snapshot whole.
+- **`RefreshAsync(options)`** has the watch deliver its snapshot whole. Where its `DomqlRefreshOptions` set `Resample`, every maintained observation the watch's last evaluation read first takes a new sample, and the watch evaluates once each has arrived, as [a refresh that resamples](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/spec/watches.md#watching-resampling) does: an intersection watched after a load reads where the load left its element.
 - **An uncertain copy.** A change set that doesn't apply to the copy fails with `DOMQL5029`. The watch asks for its snapshot whole, and skips change sets until it arrives.
 
 <a id="dotnet-subscriptions"></a>

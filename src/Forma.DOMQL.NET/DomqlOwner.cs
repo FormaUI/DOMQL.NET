@@ -141,6 +141,16 @@ public sealed record DomqlWatchOptions
     public Func<DomqlException, Task>? Failed { get; init; }
 }
 
+/// <summary>How a watch's refresh evaluates, as <c>refreshAsync</c>'s options say.</summary>
+public sealed record DomqlRefreshOptions
+{
+    /// <summary>
+    /// Whether every maintained observation the watch's last evaluation read takes a new sample first, the evaluation waiting until each has arrived, as a member whose sample lags behind the page, an
+    /// intersection among them, needs once the page has changed.
+    /// </summary>
+    public bool Resample { get; init; }
+}
+
 /// <summary>How a subscription hears its events.</summary>
 public sealed record DomqlSubscribeOptions
 {
