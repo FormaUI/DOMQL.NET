@@ -28,6 +28,11 @@ public sealed class DomqlSubscription<T> : DomqlHandle
             request.Fields["options"] = new Dictionary<string, object?> { ["throttle"] = throttle.TotalMilliseconds };
         }
 
+        if (options.Reactions is { Count: > 0 } reactions)
+        {
+            request.Reactions = [.. reactions.Select(reaction => (reaction.Query, owner.Connection.QueryKeyOf(reaction.Query), reaction.Bindings))];
+        }
+
         _ = ObserveAsync(owner.Connection.SendAsync(request));
     }
 

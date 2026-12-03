@@ -101,3 +101,21 @@ Each decision taken without stopping to ask, with why and what was declined, for
 - **Declined:**
   - `RefreshAsync(bool resample = false)`. A Boolean reads as nothing at a call that doesn't name it, and a second option would need another parameter.
   - `refreshAsync`'s `signal`. The request is answered as it is carried out, its snapshot delivered after, so it has no wait to cancel.
+
+<a id="d6"></a>
+
+## D6 — A subscription's reactions are given as queries with their bindings, and their results stay in the browser
+
+*December 3, 2026*
+
+- **Kind:** Contract.
+- **Decision:**
+  - `DomqlSubscribeOptions.Reactions` lists `DomqlReaction`s, each a `DomqlQuery` and its bindings, which cross in the connection's form, `{ query, bindings }`, each query named by its key as any request's is.
+  - A reaction's result has no counterpart in .NET: DOMQL's connection delivers a subscription's event alone, so a reaction's result stays in the browser. Its reaching the handler is in the [remaining work](features-status.md#remaining).
+- **Why:**
+  - A reaction's query is made as a request's is, so it reuses the query's key, crossing its text once, and the bindings a request takes.
+  - A reaction's query maps onto no type, since nothing of it crosses back; `DomqlQuery`, the base of every query, names it whatever type it was made for.
+  - A host that needs what a reaction did reads it from the page afterward, through a watch or an evaluation, until the connection delivers it.
+- **Declined:**
+  - A handler that receives each reaction's result. Nothing would fill it until DOMQL's connection carries the results.
+  - Refusing reactions beside a throttle in .NET. The browser refuses it with `DOMQL2018` at the subscription, as it refuses every option it reads.

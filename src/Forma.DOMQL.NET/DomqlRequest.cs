@@ -24,16 +24,19 @@ internal sealed class DomqlRequest(string kind)
     /// <summary>The query it names, with the key the connection gave it; none for a request that names none.</summary>
     public (DomqlQuery Query, long Key)? Query { get; init; }
 
-    /// <summary>The key of the query whose text crossed with this request, as it was written; null where none did.</summary>
-    public long? CarriedQuery { get; private set; }
+    /// <summary>The reactions a subscription request gives among its options, each query with the key the connection gave it, and its bindings.</summary>
+    public IReadOnlyList<(DomqlQuery Query, long Key, IReadOnlyDictionary<string, object?>? Bindings)>? Reactions { get; set; }
+
+    /// <summary>The keys of the queries whose text crossed with this request, as it was written.</summary>
+    public List<long> CarriedQueries { get; } = [];
 
     /// <summary>Settles with the request's answer, or fails with what kept it from crossing.</summary>
     public Task<JsonElement> Answer => _answer.Task;
 
     /// <summary>
-    /// The request as it crosses: its kind, its fields, and its query by its key, with its text and its declared types where the browser has not made it yet.
+    /// The request as it crosses: its kind, its fields, its reactions among its options, and its query, each query by its key, with its text and its declared types where the browser has not made it yet.
     /// </summary>
-    /// <param name="isMade">Whether the browser has made the query of the key, or will have as an earlier request of the batch makes it.</param>
+    /// <param name="isMade">Whether the browser has made the query of the key, or will have as an earlier request of the batch, or an earlier query of this one, makes it.</param>
     public Dictionary<string, object?> Write(Func<long, bool> isMade)
     {
         var written = new Dictionary<string, object?> { ["request"] = kind };
@@ -43,28 +46,55 @@ internal sealed class DomqlRequest(string kind)
             written[name] = value;
         }
 
-        if (Query is var (query, key))
+        // The browser makes a subscription's reactions before its query, so a text both name crosses with the first the browser makes.
+        if (Reactions is { Count: > 0 } reactions)
         {
-            if (isMade(key))
-            {
-                written["query"] = key;
-            }
-            else
-            {
-                CarriedQuery = key;
-                // Dictionaries, which a trimmed application keeps, rather than anonymous types, which it may not.
-                var crossing = new Dictionary<string, object?> { ["key"] = key, ["text"] = query.Text };
+            var options = Fields.TryGetValue("options", out var given) && given is Dictionary<string, object?> fields ? new Dictionary<string, object?>(fields) : [];
+            var crossing = new List<Dictionary<string, object?>>(reactions.Count);
 
-                if (query.Types is not null)
+            foreach (var (query, key, bindings) in reactions)
+            {
+                var reaction = new Dictionary<string, object?> { ["query"] = WriteQuery(query, key, isMade) };
+
+                if (bindings is not null)
                 {
-                    crossing["types"] = query.Types;
+                    reaction["bindings"] = bindings;
                 }
 
-                written["query"] = crossing;
+                crossing.Add(reaction);
             }
+
+            options["reactions"] = crossing;
+            written["options"] = options;
+        }
+
+        if (Query is var (named, namedKey))
+        {
+            written["query"] = WriteQuery(named, namedKey, isMade);
         }
 
         return written;
+    }
+
+    /// <summary>A query as it crosses: by its key, with its text and its declared types where the browser has not made it yet.</summary>
+    private object WriteQuery(DomqlQuery query, long key, Func<long, bool> isMade)
+    {
+        if (isMade(key))
+        {
+            return key;
+        }
+
+        CarriedQueries.Add(key);
+
+        // Dictionaries, which a trimmed application keeps, rather than anonymous types, which it may not.
+        var crossing = new Dictionary<string, object?> { ["key"] = key, ["text"] = query.Text };
+
+        if (query.Types is not null)
+        {
+            crossing["types"] = query.Types;
+        }
+
+        return crossing;
     }
 
     /// <summary>Hands the answer to the request's own receiver, then settles its task.</summary>

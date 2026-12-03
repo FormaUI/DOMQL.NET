@@ -12,6 +12,7 @@
 | A watch's refresh, taking new samples first where its options say so | [Watches](../spec/README.md#dotnet-watches) | Implemented |
 | Deliveries taken in the order they crossed, a streamed batch among them, none waiting for a handler | [Subscriptions and executions](../spec/README.md#dotnet-subscriptions) | Implemented |
 | Subscriptions whose handlers answer their events, and executions | [Subscriptions and executions](../spec/README.md#dotnet-subscriptions) | Implemented |
+| A subscription's reactions, carried out inside each event's delivery | [Subscriptions and executions](../spec/README.md#dotnet-subscriptions) | Implemented; their results stay in the browser |
 | Failures with their code, kind and location | [Failures](../spec/README.md#dotnet-failures) | Implemented |
 | Answers and deliveries beyond the budget crossing as a stream, read up to the size the connection accepts | [The connection](../spec/README.md#dotnet-connection) | Implemented |
 
@@ -22,3 +23,4 @@
 | Work | Waits for |
 | --- | --- |
 | A test that drives DOMQL.NET through a real browser and a .NET host, as DOMQL's full gate drives its packages | — |
+| A reaction's result reaching the subscription's handler beside its event, each mapped onto a type the host names | DOMQL's connection, which delivers a subscription's event alone, leaving each reaction's result in the browser || The package's dependency on DOMQL `1.0.0-preview.5`, whose connection carries a watch that waits for no acknowledgment, CI's DOMQL checkout at its tag, and the links to DOMQL's records at it | DOMQL's release of `1.0.0-preview.5` |

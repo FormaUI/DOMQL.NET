@@ -455,9 +455,9 @@ public sealed class DomqlConnection : IAsyncDisposable
                 // A query the browser made, answered with no error by the request its text crossed with, is named by its key alone from here on; one it refused crosses with its text again.
                 for (var index = 0; index < batch.Count && index < count; index++)
                 {
-                    if (batch[index].CarriedQuery is { } key && !answers[index].TryGetProperty("error", out _))
+                    if (!answers[index].TryGetProperty("error", out _))
                     {
-                        _madeQueries.Add(key);
+                        _madeQueries.UnionWith(batch[index].CarriedQueries);
                     }
                 }
             }

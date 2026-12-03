@@ -227,6 +227,56 @@ public sealed class DomqlConnectionTests : IAsyncDisposable
     });
 
     [Fact]
+    public Task Should_give_a_subscription_its_reactions_each_query_crossing_once_before_the_subscription_s_own() => _dispatcher.RunAsync(async () =>
+    {
+        var copy = DomqlQuery.Create("Domql.window.writeToClipboard(event.text)");
+        var select = DomqlQuery.Create("field.select()");
+        var presses = DomqlQuery.Create<string>("panel:presses()");
+        var options = new DomqlSubscribeOptions { Reactions = [new DomqlReaction(copy), new DomqlReaction(select, new Dictionary<string, object?> { ["field"] = "title" })] };
+
+        _ = _owner.Subscribe(presses, Bindings("panel"), (string _) => Task.CompletedTask, options);
+
+        // An execution in the same batch, whose result settles once the batch's answers are taken.
+        var answered = _owner.ExecuteAsync(DomqlQuery.Create<bool>("field.focus()"), cancellationToken: Token);
+        var batch = await _browser.NextBatchAsync();
+
+        Assert.Equal(
+            """{"request":"subscribe","handle":1,"owner":"panel","generation":0,"bindings":{"panel":"panel","field":"panel"},"options":{"reactions":[{"query":{"key":2,"text":"Domql.window.writeToClipboard(event.text)"}},{"query":{"key":3,"text":"field.select()"},"bindings":{"field":"title"}}]},"query":{"key":1,"text":"panel:presses()"}}"""
+                .Replace("\"handle\":1", $"\"handle\":{(long)batch.Requests[0]!["handle"]!}", StringComparison.Ordinal),
+            batch.Requests[0]!.ToJsonString());
+
+        batch.Answer("{}", """{"value":true}""");
+        await answered;
+
+        // Once the browser made them, a later subscription names each by its key, a throttle beside its reactions.
+        _ = _owner.Subscribe(presses, Bindings("panel"), (string _) => Task.CompletedTask, options with { Throttle = TimeSpan.FromMilliseconds(100) });
+
+        var later = await _browser.NextBatchAsync();
+
+        Assert.Equal("""{"throttle":100,"reactions":[{"query":2},{"query":3,"bindings":{"field":"title"}}]}""", later.Requests[0]!["options"]!.ToJsonString());
+        Assert.Equal("1", later.Requests[0]!["query"]!.ToJsonString());
+    });
+
+    [Fact]
+    public Task Should_send_a_refused_subscription_s_reactions_with_their_text_again() => _dispatcher.RunAsync(async () =>
+    {
+        var options = new DomqlSubscribeOptions { Reactions = [new DomqlReaction(DomqlQuery.Create("Domql.window.writeToClipboard(event.text)"))] };
+
+        _ = _owner.Subscribe(DomqlQuery.Create<string>("panel:presses()"), null, (string _) => Task.CompletedTask, options);
+
+        var answered = _owner.ExecuteAsync(DomqlQuery.Create<bool>("field.focus()"), cancellationToken: Token);
+
+        (await _browser.NextBatchAsync()).Answer("""{"error":{"code":"DOMQL2015","kind":"structure","message":"no once execution"}}""", """{"value":true}""");
+        await answered;
+
+        _ = _owner.Subscribe(DomqlQuery.Create<string>("panel:presses()"), null, (string _) => Task.CompletedTask, options);
+
+        var again = await _browser.NextBatchAsync();
+
+        Assert.Equal("""{"reactions":[{"query":{"key":2,"text":"Domql.window.writeToClipboard(event.text)"}}]}""", again.Requests[0]!["options"]!.ToJsonString());
+    });
+
+    [Fact]
     public Task Should_ask_for_a_watch_that_waits_for_no_acknowledgment_and_leave_one_that_waits_as_the_browser_paces_it() => _dispatcher.RunAsync(async () =>
     {
         _ = _owner.Watch(CountQuery, Bindings("focus"), options: new DomqlWatchOptions { Schedule = "immediate", WaitForAcknowledgment = false });

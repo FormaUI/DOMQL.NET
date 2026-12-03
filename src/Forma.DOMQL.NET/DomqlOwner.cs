@@ -157,6 +157,12 @@ public sealed record DomqlSubscribeOptions
     /// <summary>The least time between two events it hears, the latest heard after it; none where it hears every one.</summary>
     public TimeSpan? Throttle { get; init; }
 
+    /// <summary>
+    /// The once executions the browser carries out, in their order, as it hears each event, inside the event's delivery and before .NET hears the event, so each has the user's activation, as writing the
+    /// clipboard or sharing needs.
+    /// </summary>
+    public IReadOnlyList<DomqlReaction>? Reactions { get; init; }
+
     /// <summary>Hears each failure of an event; the connection's logger hears them where none is given.</summary>
     public Func<DomqlException, Task>? Failed { get; init; }
 }
