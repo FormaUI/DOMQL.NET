@@ -19,7 +19,6 @@
 
 | Work | Waits for |
 | --- | --- |
-| The release and promotion workflows, as DOMQL's, and the repository's rules for `main` | The owner's go, as they publish to nuget.org and change the repository's settings |
 | A test that drives DOMQL.NET through a real browser and a .NET host, as DOMQL's full gate drives its packages | — |
 | The package's dependency on DOMQL `1.0.0-preview.5`, whose connection carries a watch that waits for no acknowledgment, CI's DOMQL checkout at its tag, and the links to DOMQL's records at it | DOMQL's release of `1.0.0-preview.5` |
 | The first release, `1.0.0-preview.1`, by [FormaUI Versioning](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/releases.md) | The rest |
