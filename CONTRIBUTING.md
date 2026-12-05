@@ -51,6 +51,12 @@ DOMQL.NET follows [Dev Workflows `v1.0.0-preview.8`](https://github.com/AlonSoft
 
 **The gates.** The fast gate, `./build.ps1 -Browser`, runs the documents' check, `scripts/Test-Documents.ps1`, the browser module's tests, the build with no warnings, the library's tests, the format check and the browser checks. The full gate, `./build.ps1 -Full -Browser`, runs it, then packs the package and its symbols into `artifacts/` and checks the package holds exactly the files `scripts/packages/nuget.files` lists.
 
+**The affected set** of a change is worked out from the paths it changes, as `ci.yml`'s parts are:
+
+- **The documents alone,** Markdown files and the workflows, reach the documents' check, `./scripts/Test-Documents.ps1`.
+- **Every other file a check reads** reaches the fast gate: the library and its browser module, the tests, the scripts, the solution and `Directory.Build.props`, `global.json`, `build.ps1`, `.editorconfig` and `.gitattributes`.
+- **What every check rests on, and what the package holds,** reach the full gate: `build.ps1`, `global.json`, `Directory.Build.props`, the package project, and `scripts/packages/`.
+
 **The platforms.** DOMQL.NET is developed on Windows and checked on Linux, ubuntu-24.04, in CI, each with the .NET SDK `global.json` pins, Node 24, and the Chromium Playwright installs for the browser checks. Windows' tier is the gate on the development machine, and Linux's is CI's; a Linux tier on the development machine is [planned](docs/features-status.md#remaining).
 
 **What its runs take,** each gate's disk and memory, is [planned](docs/features-status.md#remaining).
@@ -59,7 +65,7 @@ DOMQL.NET follows [Dev Workflows `v1.0.0-preview.8`](https://github.com/AlonSoft
 
 | Workflow | Runs on | What it does |
 | --- | --- | --- |
-| `ci.yml` | Every push but `main`'s, and every pull request | The fast gate, against DOMQL checked out at the release the package depends on, and on a push to `candidate` the full gate, which keeps the package it built as its `packages` artifact |
+| `ci.yml` | Every push but `main`'s, every pull request, and a run dispatched by hand, which states its reason | The parts a change reaches, which Dev Workflows' `reach` works out from the newest commit the workflow passed on, against DOMQL checked out at the release the package depends on: the documents' check where it reaches the documents alone, and the fast gate where it reaches the rest; on a push to `candidate` and a dispatched run, every part, and on `candidate` the full gate, which keeps the package it built as its `packages` artifact. Its last job, `Gate`, gives the run's one status, and a newer run on a ref cancels the one in progress |
 | `promotion.yml` | A pull request into `main` | The [promotion check](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/releases.md#promotion) |
 | `release.yml` | A `v*` tag's push, in the `release` environment, which only `v*` tags deploy to | The [release check](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/releases.md#the-release-check), then the full gate's package and its symbols attached to the tag's GitHub release with their digests, and published to nuget.org through trusted publishing |
 

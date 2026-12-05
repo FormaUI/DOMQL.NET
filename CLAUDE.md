@@ -56,6 +56,8 @@ Add or update a test for every type changed, asserting exact requests, answers a
 | `./build.ps1 -Browser` | Repository root | The fast gate: those, then the browser checks |
 | `./build.ps1 -Full -Browser` | Repository root | The full gate: the fast gate, then the package packed and checked against its file list |
 
+A change's affected set is worked out from the paths it changes, as [contributing](CONTRIBUTING.md#versions-and-releases) sets out.
+
 ## Commit messages
 
 A commit's scope is `domql-net`.

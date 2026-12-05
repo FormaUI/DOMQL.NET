@@ -1,36 +1,98 @@
 name: CI
+run-name: ${{ inputs.reason }}
 
-# The gate on every push but main's and on every pull request, on a clean Linux machine of a fixed release: the browser module's tests, the build with no warnings, the library's tests, the format check and the
-# browser checks. A push to candidate runs the full gate, which packs the package and checks its files, and keeps the package for the release to publish.
+# The gate's parts a change reaches, on every push but main's and on every pull request, on a clean Linux machine of a fixed release. A change to the documents alone runs the documents' check; a change
+# to the library runs the fast gate: the documents' check, the browser module's tests, the build with no warnings, the library's tests, the format check and the browser checks. A push to candidate, and
+# a run a person dispatches with its reason, run every part, and candidate's runs the full gate, which packs the package and checks its files, and keeps the package for the release to publish.
 on:
   push:
     branches-ignore: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: Why the run is dispatched, which names the run
+        required: true
+        type: string
 
 permissions:
   contents: read
+  actions: read
 
-# A newer push to a pull request supersedes the older run; every commit on a branch keeps its own result.
+# A newer run on a ref supersedes the one in progress. The next run counts its change from the newest commit the workflow passed on, so what a cancelled run would have checked is checked there.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # Where Playwright keeps the browser it installs, so the run can cache it.
 env:
   PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.playwright
 
-# DOMQL.NET tests against a DOMQL checkout beside its own, formaui-net.DOMQL beside formaui-net.DOMQL.NET, at the release its package depends on.
-defaults:
-  run:
-    working-directory: formaui-net.DOMQL.NET
-
 # Each action is pinned to the commit of the release named in its comment.
 jobs:
-  gate:
-    name: Gate
+  reach:
+    name: Reach
+    runs-on: ubuntu-24.04
+    outputs:
+      parts: ${{ steps.reach.outputs.parts }}
+    steps:
+      # The history the change is counted through, without the files' contents.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      # Each part's patterns name the files its checks read: the documents' check the documents and the workflows, and the library's every file its gate builds, tests or checks.
+      - name: Work out what the change reaches
+        id: reach
+        uses: AlonSoft-net/Dev-Workflows/actions/reach@c9eb2635412fefbd30c34b543bfab461738736c2 # v1.0.0-preview.8
+        with:
+          parts: |
+            documents: *.md .github/* scripts/Test-Documents.ps1
+            library: src/* tests/* scripts/* Directory.Build.props Forma.DOMQL.NET.slnx global.json build.ps1 .editorconfig .gitattributes
+
+  # The documents' check: every link a document gives, DOMQL's at the release DOMQL.NET builds against. The library's gate runs it first, so it runs here only where a change reaches the documents and not
+  # the library.
+  documents:
+    name: Documents
+    needs: reach
+    if: fromJSON(needs.reach.outputs.parts).documents && !fromJSON(needs.reach.outputs.parts).library
+    runs-on: ubuntu-24.04
+    # The check reads DOMQL's documents from a DOMQL checkout beside DOMQL.NET's, formaui-net.DOMQL beside formaui-net.DOMQL.NET, at the release the package depends on.
+    defaults:
+      run:
+        working-directory: formaui-net.DOMQL.NET
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: formaui-net.DOMQL.NET
+
+      # The tag of the DOMQL release the package depends on.
+      - name: Read the DOMQL release
+        id: domql
+        run: echo "tag=v$(grep -oP 'Include="formaui-net.DOMQL" Version="\K[^"]+' src/Forma.DOMQL.NET/Forma.DOMQL.NET.csproj)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: FormaUI/DOMQL
+          ref: ${{ steps.domql.outputs.tag }}
+          path: formaui-net.DOMQL
+
+      - name: Check the documents
+        shell: pwsh
+        run: ./scripts/Test-Documents.ps1
+
+  library:
+    name: Library
+    needs: reach
+    if: fromJSON(needs.reach.outputs.parts).library
     runs-on: ubuntu-24.04
     env:
       CANDIDATE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/candidate' }}
+    # DOMQL.NET tests against a DOMQL checkout beside its own, formaui-net.DOMQL beside formaui-net.DOMQL.NET, at the release its package depends on.
+    defaults:
+      run:
+        working-directory: formaui-net.DOMQL.NET
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -86,3 +148,27 @@ jobs:
             formaui-net.DOMQL.NET/artifacts/*.snupkg
           if-no-files-found: error
           retention-days: 90
+
+  # The run's one status, which the rulesets require. A job its condition skips counts as passed, so the gate passes only where every part the change reaches passed.
+  gate:
+    name: Gate
+    needs: [reach, documents, library]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Hold the run to its parts' results
+        shell: pwsh
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          $results = $env:RESULTS | ConvertFrom-Json -AsHashtable
+
+          foreach ($job in $results.Keys | Sort-Object) {
+              Write-Host ('  {0,-9} {1}' -f $results[$job].result, $job)
+          }
+
+          $failed = @($results.Keys | Where-Object { $results[$_].result -notin 'success', 'skipped' } | Sort-Object)
+
+          if ($failed.Count -gt 0) {
+              throw "The gate failed: $($failed -join ', ') didn't pass."
+          }
