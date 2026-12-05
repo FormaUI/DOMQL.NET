@@ -49,7 +49,7 @@ DOMQL.NET follows [Dev Workflows `v1.0.0-preview.8`](https://github.com/AlonSoft
 
 **The version** is the package version, declared once, as `<Version>` in `src/Forma.DOMQL.NET/Forma.DOMQL.NET.csproj`. The package and the release's tag carry it, and the [changelog](CHANGELOG.md) records what each release changed in the API.
 
-**The gates.** The fast gate, `./build.ps1 -Browser`, runs the documents' check, `scripts/Test-Documents.ps1`, the browser module's tests, the build with no warnings, the library's tests, the format check and the browser checks. The full gate, `./build.ps1 -Full -Browser`, runs it, then packs the package and its symbols into `artifacts/` and checks the package holds exactly the files `scripts/packages/nuget.files` lists.
+**The gates.** The fast gate, `./build.ps1 -Browser`, runs the documents' check, `scripts/Test-Documents.ps1`, the browser module's tests, the build with no warnings, the library's tests, the format check and the browser checks. The full gate, `./build.ps1 -Full -Browser`, runs it, then packs the package and its symbols into `artifacts/` and checks the package holds exactly the files `scripts/packages/nuget.files` lists. A gate that passes ends by writing each step's time, which CI adds to the job's summary.
 
 **The affected set** of a change is worked out from the paths it changes, as `ci.yml`'s parts are:
 

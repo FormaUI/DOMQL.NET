@@ -12,6 +12,8 @@ Runs the full gate: the gate, then the NuGet package and its symbols packed into
 Also runs the browser checks: the host application in tests/ started, and its page driven in headless Chromium, which Playwright installs first where it is not, with the system libraries it needs on a Linux CI machine.
 
 .NOTES
+A run that passes ends by writing each step's time and its own, which CI adds to the job's summary too.
+
 DOMQL.NET builds and tests against a DOMQL checkout: the one DOMQL_SOURCE names, or formaui-net.DOMQL beside this repository. Its tests read the change sets' conformance corpus there, and the browser module's tests DOMQL's sources, with the dependencies that checkout installs.
 
 .EXAMPLE
@@ -39,8 +41,45 @@ $scripts = Join-Path $root 'tests' 'scripts'
 $artifacts = Join-Path $root 'artifacts'
 $domql = if ($env:DOMQL_SOURCE) { (Resolve-Path -LiteralPath $env:DOMQL_SOURCE).Path } else { Join-Path (Split-Path $root -Parent) 'formaui-net.DOMQL' }
 
+# Each step's time, written as a run that passes ends, so a change to the gate is measured step by step.
+$stepTimes = [System.Collections.Generic.List[object]]::new()
+$stepClock = [System.Diagnostics.Stopwatch]::new()
+$runClock = [System.Diagnostics.Stopwatch]::StartNew()
+$stepName = $null
+
+# Records the time of the step that is running, if one is.
+function Stop-Step {
+    if ($script:stepName) {
+        $stepTimes.Add([pscustomobject]@{ Step = $script:stepName; Seconds = $stepClock.Elapsed.TotalSeconds })
+        $script:stepName = $null
+    }
+}
+
+# Ends the step that is running, and starts the one named.
+function Start-Step {
+    param([Parameter(Mandatory)] [string] $Name)
+
+    Stop-Step
+    Write-Host $Name
+    $script:stepName = $Name
+    $stepClock.Restart()
+}
+
+# Writes each step's time and the run's, and in CI adds them to the job's summary.
+function Write-StepTime {
+    Stop-Step
+    $lines = @($stepTimes | ForEach-Object { '{0,8:N1} s  {1}' -f $_.Seconds, $_.Step }) + ('{0,8:N1} s  The run' -f $runClock.Elapsed.TotalSeconds)
+    Write-Host "Each step's time:"
+    $lines | ForEach-Object { Write-Host $_ }
+
+    if ($env:GITHUB_STEP_SUMMARY) {
+        $rows = @($stepTimes | ForEach-Object { '| {0} | {1:N1} s |' -f $_.Step, $_.Seconds }) + ('| The run | {0:N1} s |' -f $runClock.Elapsed.TotalSeconds)
+        Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value (@("### Each step's time", '', '| Step | Time |', '| --- | --- |') + $rows + '')
+    }
+}
+
 if ($Clean) {
-    Write-Host 'Cleaning'
+    Start-Step 'Cleaning'
     Get-ChildItem $root -Directory -Recurse -Include 'bin', 'obj' | Where-Object { $_.FullName -notmatch 'node_modules' } | Remove-Item -Recurse -Force
     if (Test-Path $artifacts) {
         Remove-Item $artifacts -Recurse -Force
@@ -52,7 +91,7 @@ if (-not (Test-Path (Join-Path $domql 'tests' '_conformance' 'change-sets.json')
     throw "No DOMQL checkout at $domql; clone FormaUI/DOMQL beside this repository as formaui-net.DOMQL, or set DOMQL_SOURCE to one."
 }
 if (-not (Test-Path (Join-Path $domql 'node_modules' '@formaui-net' 'nexo'))) {
-    Write-Host 'Installing the dependencies of the DOMQL checkout'
+    Start-Step 'Installing the dependencies of the DOMQL checkout'
     npm ci --prefix $domql --no-audit --no-fund
     if ($LASTEXITCODE -ne 0) {
         throw 'npm ci failed in the DOMQL checkout.'
@@ -60,10 +99,10 @@ if (-not (Test-Path (Join-Path $domql 'node_modules' '@formaui-net' 'nexo'))) {
 }
 
 # Every link the documents give, DOMQL's read at the release DOMQL.NET builds against from the same checkout.
-Write-Host 'Checking the documents'
+Start-Step 'Checking the documents'
 & (Join-Path $root 'scripts' 'Test-Documents.ps1')
 
-Write-Host 'Testing the browser module'
+Start-Step 'Testing the browser module'
 if (-not (Test-Path (Join-Path $scripts 'node_modules'))) {
     npm ci --prefix $scripts --no-audit --no-fund
     if ($LASTEXITCODE -ne 0) {
@@ -78,26 +117,26 @@ if ($LASTEXITCODE -ne 0) {
 # dotnet finds global.json from the working directory up, so the SDK it pins applies from the repository's root.
 Push-Location $root
 try {
-    Write-Host 'Building'
+    Start-Step 'Building'
     dotnet build $solution -nologo
     if ($LASTEXITCODE -ne 0) {
         throw 'dotnet build failed.'
     }
 
-    Write-Host 'Testing'
+    Start-Step 'Testing'
     dotnet test --solution $solution --no-build
     if ($LASTEXITCODE -ne 0) {
         throw 'The tests failed.'
     }
 
-    Write-Host 'Checking formatting'
+    Start-Step 'Checking formatting'
     dotnet format $solution --verify-no-changes
     if ($LASTEXITCODE -ne 0) {
         throw 'dotnet format found changes to make; run: dotnet format Forma.DOMQL.NET.slnx'
     }
 
     if ($Browser) {
-        Write-Host 'Checking in a browser'
+        Start-Step 'Checking in a browser'
         $checks = Join-Path $root 'tests' 'Forma.DOMQL.NET.Browser.Tests'
         $install = if ($IsLinux -and $env:CI -eq 'true') { @('install', '--with-deps', 'chromium') } else { @('install', 'chromium') }
 
@@ -113,6 +152,7 @@ try {
     }
 
     if (-not $Full) {
+        Write-StepTime
         return
     }
 
@@ -120,7 +160,7 @@ try {
         Remove-Item $artifacts -Recurse -Force
     }
 
-    Write-Host 'Packing the NuGet package'
+    Start-Step 'Packing the NuGet package'
     dotnet pack (Join-Path $root 'src' 'Forma.DOMQL.NET' 'Forma.DOMQL.NET.csproj') -c Release -nologo -o $artifacts -p:ContinuousIntegrationBuild=true
     if ($LASTEXITCODE -ne 0) {
         throw 'dotnet pack failed.'
@@ -131,7 +171,7 @@ finally {
 }
 
 # The package holds exactly the files its list names.
-Write-Host 'Checking the package holds the files its list names'
+Start-Step 'Checking the package holds the files its list names'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $package = Get-ChildItem $artifacts -Filter '*.nupkg' | Select-Object -First 1
 $expected = Get-Content (Join-Path $root 'scripts' 'packages' 'nuget.files') | Where-Object { $_ -and -not $_.StartsWith('#') }
@@ -148,3 +188,5 @@ if ($absent -or $extra) {
     throw "$($package.Name) doesn't hold the files scripts/packages/nuget.files lists. Missing: $($absent -join ', '). Not listed: $($extra -join ', ')."
 }
 Write-Host "  $($package.Name) holds the $($expected.Count) files its list names"
+
+Write-StepTime
