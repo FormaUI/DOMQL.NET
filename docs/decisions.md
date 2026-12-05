@@ -158,3 +158,18 @@ Each decision taken without stopping to ask, with why and what was declined, for
   - Hosting the application inside the checks' process. Its static assets would be served from the checks' own manifests, which hold none of the host's.
   - Every browser engine. The connection depends on no engine's layout, so Chromium alone checks the transport, as the browser module's Node tests check its logic.
   - Script-dispatched input, a focus moved and a press clicked in one script. DOMQL evaluates a watch scheduled `immediate` in a microtask, which a script's synchronous dispatch runs only after the press, where a reader's input runs it before.
+
+<a id="d9"></a>
+
+## D9 — DOMQL.NET follows Dev Workflows
+
+*December 5, 2026*
+
+- **Kind:** Process, approved.
+- **Decision:** DOMQL.NET follows [Dev Workflows `v1.0.0-preview.8`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/README.md), which FormaUI Versioning became, in place of Versioning's `v1.0.0-preview.1`. [Contributing](../CONTRIBUTING.md#versions-and-releases) states what its rules leave to DOMQL.NET.
+  - **Its rules** are Dev Workflows' documents at the release's tag, and DOMQL.NET's `CLAUDE.md` keeps what is particular to DOMQL.NET. A session commits an approved task's changes once their checks pass, and pushes `dev` once their affected set has, as its [permissions](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/permissions.md) set out, where a session left each change for the maintainer to commit.
+  - **Its actions** are called by the release's commit, with the tag beside it, and a document links into Dev Workflows at the release's tag.
+  - **Its records** are the decisions, here, and the [status](features-status.md), which holds what remains and its [requests](features-status.md#requests).
+  - **Planned:** the nightly run, a Linux tier on the development machine, and the runs' budgets, each in [what remains](features-status.md#remaining) with what it needs.
+- **Why:** The owner's call: every project follows one release of Dev Workflows, and takes each preview in a change of its own.
+- **Declined:** Publishing through Dev Workflows' `publish-packages`. `release.yml` runs from the tag's commit, so a fault in a publishing step no release has run would wait for the next version to be fixed; DOMQL.NET's own step publishes the package and its symbols past what nuget.org holds, as `publish-packages` does.

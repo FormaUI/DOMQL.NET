@@ -36,15 +36,56 @@ In your pull request, explain the problem, the resulting behavior and how you ve
 
 ## Commit messages
 
-Commits follow [FormaUI Versioning's commits](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/commits.md), with the scope `domql-net`: a title under 50 characters, lowercase and imperative, one purpose per commit.
+Commits follow [Dev Workflows' commits](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/commits.md), with the scope `domql-net`: a title under 50 characters, lowercase and imperative, one purpose per commit.
+
+<a id="versions-and-releases"></a>
+
+## Versions and releases
+
+DOMQL.NET follows [Dev Workflows `v1.0.0-preview.8`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/README.md), the rules it versions, branches, commits, verifies, releases and packages its work by, and keeps its records by. DOMQL.NET states here what those rules leave to a project.
+
+**The public contract,** which the [stages](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/versions.md#stages)' promises cover, is DOMQL.NET's API, as its [specification](spec/README.md) states it. The connection it speaks is DOMQL's contract, and the language a query is written in is Nexo's.
+
+**The version** is the package version, declared once, as `<Version>` in `src/Forma.DOMQL.NET/Forma.DOMQL.NET.csproj`. The package and the release's tag carry it, and the [changelog](CHANGELOG.md) records what each release changed in the API.
+
+**The gates.** The fast gate, `./build.ps1 -Browser`, runs the browser module's tests, the build with no warnings, the library's tests, the format check and the browser checks. The full gate, `./build.ps1 -Full -Browser`, runs it, then packs the package and its symbols into `artifacts/` and checks the package holds exactly the files `scripts/packages/nuget.files` lists.
+
+**The platforms.** DOMQL.NET is developed on Windows and checked on Linux, ubuntu-24.04, in CI, each with the .NET SDK `global.json` pins, Node 24, and the Chromium Playwright installs for the browser checks. Windows' tier is the gate on the development machine, and Linux's is CI's; a Linux tier on the development machine is [planned](docs/features-status.md#remaining).
+
+**What its runs take,** each gate's disk and memory, is [planned](docs/features-status.md#remaining).
+
+**The workflows:**
+
+| Workflow | Runs on | What it does |
+| --- | --- | --- |
+| `ci.yml` | Every push but `main`'s, and every pull request | The fast gate, against DOMQL checked out at the release the package depends on, and on a push to `candidate` the full gate, which keeps the package it built as its `packages` artifact |
+| `promotion.yml` | A pull request into `main` | The [promotion check](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/releases.md#promotion) |
+| `release.yml` | A `v*` tag's push, in the `release` environment, which only `v*` tags deploy to | The [release check](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/releases.md#the-release-check), then the full gate's package and its symbols attached to the tag's GitHub release with their digests, and published to nuget.org through trusted publishing |
+
+`dev` and `main` require `ci.yml`'s `Gate`, and `main` the `Promotion` check too, as the rulesets Dev Workflows defines hold them.
+
+**The package:**
+
+| Package | What it holds | Its targets | Its feed | Depends on |
+| --- | --- | --- | --- | --- |
+| NuGet, `formaui-net.DOMQL.NET` | The library and its documentation file, and the browser module it serves at `_content/domql.net/`, with the README, license and notice, as `scripts/packages/nuget.files` lists them, and its symbols beside it | `net11.0` applications | nuget.org | `formaui-net.DOMQL`, the DOMQL release DOMQL.NET builds against, whose bundle the browser module imports, and Microsoft.JSInterop |
+
+**The records,** each committed here:
+
+| Record | Where DOMQL.NET keeps it |
+| --- | --- |
+| Each release | The [changelog](CHANGELOG.md) |
+| Its decisions | The [decisions](docs/decisions.md) |
+| Where it stands, and what remains | The [status](docs/features-status.md) |
+| Its requests, filed with another project or answered for one | The status's [requests](docs/features-status.md#requests) |
 
 <a id="cut-a-release"></a>
 
 ## Cut a release
 
-A release is a candidate that passed its full gate, promoted to `main` and tagged there, as [FormaUI Versioning's releases](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/releases.md) set out. Publishing its package is the step after it.
+A release is a candidate that passed its full gate, promoted to `main` and tagged there, as [Dev Workflows' releases](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/releases.md) set out. Publishing its package is the step after it.
 
-1. **Set the release on `dev`.** Pause merges unrelated to it, as [stabilizing a candidate](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/branches.md#stabilizing-a-candidate) sets out. Check that the package project declares the release's version, `<Version>`, and the DOMQL release it depends on, with DOMQL's documents linked at that release, and date the changelog's newest entry by the day of the release.
+1. **Set the release on `dev`.** Pause merges unrelated to it, as [stabilizing a candidate](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/branches.md#stabilizing-a-candidate) sets out. Check that the package project declares the release's version, `<Version>`, and the DOMQL release it depends on, with DOMQL's documents linked at that release, and date the changelog's newest entry by the day of the release.
 2. **Select the candidate.** Fast-forward `candidate` to `dev`'s tip, `git push origin dev:candidate`. `ci.yml` runs the full gate on it, against DOMQL checked out at the release the package depends on, and keeps the package. A fix lands on `dev`, and `candidate` moves to the corrected tip.
 3. **Promote it.** Open a pull request from `candidate` into `main`, which `promotion.yml` checks. Once the check passes, a release signer fast-forwards `main` to it, `git push origin candidate:main`.
 4. **Tag it.** A release signer tags `main`'s commit with an annotated, signed tag, `git tag -s v1.0.0-preview.1 -m "DOMQL.NET 1.0.0-preview.1"`, and pushes it, `git push origin v1.0.0-preview.1`. A pushed tag is never moved or deleted.

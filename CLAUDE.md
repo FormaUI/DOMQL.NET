@@ -2,7 +2,7 @@
 
 DOMQL.NET is DOMQL from a .NET application: a C# library over [DOMQL's connection](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/spec/connections.md), and the browser module that opens it. It ships as the NuGet package `formaui-net.DOMQL.NET`.
 
-DOMQL.NET follows [FormaUI Versioning `v1.0.0-preview.1`](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/README.md) for its [stages](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/versions.md#stages), [branches](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/branches.md), [commits](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/commits.md), [releases](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/releases.md) and [packages](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/packages.md).
+DOMQL.NET follows [Dev Workflows `v1.0.0-preview.8`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/README.md), whose documents at that tag are its rules: how it versions, branches, commits, verifies, releases and packages its work, and keeps its records. [Contributing](CONTRIBUTING.md#versions-and-releases) states what those rules leave to DOMQL.NET, and this file what is particular to working on it.
 
 ## Before making a change
 
@@ -13,12 +13,12 @@ Read the documents that govern the affected contract:
 | [DOMQL's specification](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/spec/README.md) | What a query means, and the connection DOMQL.NET speaks, at the DOMQL release DOMQL.NET builds against |
 | [Specification](spec/README.md) | DOMQL.NET's API |
 | [Design](docs/design.md) | How DOMQL.NET is built |
-| [Status](docs/features-status.md) | What is implemented, and what remains |
+| [Status](docs/features-status.md) | Where DOMQL.NET stands: what is implemented, what remains, and the requests |
 | [Decisions](docs/decisions.md) | Each decision taken without stopping to ask, with why and what was declined |
 | [Changelog](CHANGELOG.md) | Each release of the package |
 | `.editorconfig` | Code style; read it before writing C# |
 
-Update the specification before changing the API, and the design before changing how DOMQL.NET is built. A rule of the connection, the change sets or the language is DOMQL's or Nexo's: state it there, and link to it here. List a change a caller can notice in the [changelog](CHANGELOG.md). Record a gap between the design and the code in the status until it closes.
+Update the specification before changing the API, and the design before changing how DOMQL.NET is built. A rule of the connection, the change sets or the language is DOMQL's or Nexo's: state it there, and link to it here. Keep each change focused on the work requested.
 
 ## Repository structure
 
@@ -50,14 +50,10 @@ Add or update a test for every type changed, asserting exact requests, answers a
 | --- | --- | --- |
 | `dotnet test --solution Forma.DOMQL.NET.slnx` | Repository root | The library's tests |
 | `npm test --prefix tests/scripts` | Repository root | The browser module's tests |
-| `./build.ps1` | Repository root | The gate: both test suites, the build with no warnings, and the format check |
-| `./build.ps1 -Full` | Repository root | The full gate: the gate, then the package packed and checked against its file list |
-| `./build.ps1 -Browser` | Repository root | The gate and the browser checks, which CI runs on every push; with `-Full`, the full gate and the browser checks |
-
-## Review and Git
-
-Keep changes focused on the requested work. Leave finished changes unstaged, and report what changed, the gate's result and any check you could not run. Ask for permission before each state-changing Git command.
+| `./build.ps1` | Repository root | Both test suites, the build with no warnings, and the format check |
+| `./build.ps1 -Browser` | Repository root | The fast gate: those, then the browser checks |
+| `./build.ps1 -Full -Browser` | Repository root | The full gate: the fast gate, then the package packed and checked against its file list |
 
 ## Commit messages
 
-Write each commit as [FormaUI Versioning's commits](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/commits.md) set out, its scope `domql-net`.
+A commit's scope is `domql-net`.
