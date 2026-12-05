@@ -15,7 +15,7 @@ and checks that:
   references, and a file and an anchor that release holds;
 - every link into Dev Workflows names one release, and every action a workflow calls from it is pinned to one full
   commit with that release's tag beside it, and no workflow calls an action of FormaUI Versioning, which Dev Workflows
-  was.
+  was. A record of the past, a decision or a changelog entry, links at the release it was made under.
 
 Each problem is listed, and any problem fails the check.
 
@@ -150,6 +150,9 @@ $documents = @(Get-ChildItem -LiteralPath $root -Filter '*.md' -File -Recurse |
 $linkCount = 0
 $devWorkflowsTags = [System.Collections.Generic.HashSet[string]]::new()
 
+# The records of the past, whose entries link into Dev Workflows at the release each was made under.
+$records = 'CHANGELOG.md', 'docs/decisions.md'
+
 foreach ($document in $documents) {
     $name = [System.IO.Path]::GetRelativePath($root, $document.FullName).Replace('\', '/')
 
@@ -170,7 +173,9 @@ foreach ($document in $documents) {
                 $problem = Test-DomqlLink -Ref $Matches['ref'] -Path $Matches['path'] -Fragment $Matches['fragment']
             }
             elseif ($target -match '^https://github\.com/AlonSoft-net/Dev-Workflows/blob/(?<ref>[^/]+)/') {
-                $null = $devWorkflowsTags.Add($Matches['ref'])
+                if ($name -notin $records) {
+                    $null = $devWorkflowsTags.Add($Matches['ref'])
+                }
             }
             elseif ($target -notmatch '^[a-z][a-z0-9+.-]*:') {
                 $path, $fragment = $target -split '#', 2
