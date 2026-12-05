@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Runs the browser module's tests, builds DOMQL.NET and its tests, runs them, and checks its formatting.
+Checks DOMQL.NET's documents, runs the browser module's tests, builds DOMQL.NET and its tests, runs them, and checks its formatting.
 
 .PARAMETER Clean
 Removes every build output first, so the build starts from nothing.
@@ -58,6 +58,10 @@ if (-not (Test-Path (Join-Path $domql 'node_modules' '@formaui-net' 'nexo'))) {
         throw 'npm ci failed in the DOMQL checkout.'
     }
 }
+
+# Every link the documents give, DOMQL's read at the release DOMQL.NET builds against from the same checkout.
+Write-Host 'Checking the documents'
+& (Join-Path $root 'scripts' 'Test-Documents.ps1')
 
 Write-Host 'Testing the browser module'
 if (-not (Test-Path (Join-Path $scripts 'node_modules'))) {

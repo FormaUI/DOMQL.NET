@@ -29,11 +29,12 @@ Update the specification before changing the API, and the design before changing
 | `tests/scripts/` | The browser module's tests, in Node, against DOMQL's sources |
 | `tests/Forma.DOMQL.NET.Browser.Host/` | A server-hosted application whose page carries out DOMQL.NET's operations and lists what .NET heard |
 | `tests/Forma.DOMQL.NET.Browser.Tests/` | The browser checks: the host started, and its page driven in Chromium through Playwright |
+| `scripts/Test-Documents.ps1` | The documents' check, which the gate runs first |
 | `scripts/packages/` | The package's file list, which the full gate checks |
 | `spec/`, `docs/` | The specification, the design, the status and the decisions |
 | `.sandbox/` | Work that stays out of the repository; ignored by Git |
 
-DOMQL.NET builds and tests against a DOMQL checkout: the one `DOMQL_SOURCE` names, or `formaui-net.DOMQL` beside this repository. Its tests read DOMQL's change-set conformance corpus there, and the browser module's tests DOMQL's sources. Link DOMQL's documents at the release DOMQL.NET builds against.
+DOMQL.NET builds and tests against a DOMQL checkout: the one `DOMQL_SOURCE` names, or `formaui-net.DOMQL` beside this repository. Its tests read DOMQL's change-set conformance corpus there, and the browser module's tests DOMQL's sources. Link DOMQL's documents at the release DOMQL.NET builds against, which the documents' check reads from that checkout's history.
 
 ## Implementation conventions
 
@@ -50,7 +51,8 @@ Add or update a test for every type changed, asserting exact requests, answers a
 | --- | --- | --- |
 | `dotnet test --solution Forma.DOMQL.NET.slnx` | Repository root | The library's tests |
 | `npm test --prefix tests/scripts` | Repository root | The browser module's tests |
-| `./build.ps1` | Repository root | Both test suites, the build with no warnings, and the format check |
+| `./scripts/Test-Documents.ps1` | Repository root | The documents' check: every link a document gives reaches its document and anchor, DOMQL's at the release DOMQL.NET builds against, and every link into Dev Workflows and action called from it names the release DOMQL.NET follows |
+| `./build.ps1` | Repository root | The documents' check, both test suites, the build with no warnings, and the format check |
 | `./build.ps1 -Browser` | Repository root | The fast gate: those, then the browser checks |
 | `./build.ps1 -Full -Browser` | Repository root | The full gate: the fast gate, then the package packed and checked against its file list |
 

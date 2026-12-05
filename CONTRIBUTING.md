@@ -26,11 +26,12 @@ You need:
 | `tests/scripts/` | The browser module's tests |
 | `tests/Forma.DOMQL.NET.Browser.Host/` | The application the browser checks drive |
 | `tests/Forma.DOMQL.NET.Browser.Tests/` | The browser checks |
+| `scripts/` | The documents' check, and the package's file list |
 | `spec/`, `docs/` | The specification, the design, the status and the decisions |
 
 ## Before opening a pull request
 
-Run `./build.ps1 -Browser` from the repository root. It runs the browser module's tests, builds the solution with no warnings, runs the library's tests, checks the formatting, and runs the browser checks, which start the host application and drive its page in headless Chromium, installed through Playwright the first time. Run `./build.ps1 -Full -Browser` where a change reaches the package: it also packs the package and checks it holds exactly the files `scripts/packages/nuget.files` lists.
+Run `./build.ps1 -Browser` from the repository root. It checks the links the documents give, runs the browser module's tests, builds the solution with no warnings, runs the library's tests, checks the formatting, and runs the browser checks, which start the host application and drive its page in headless Chromium, installed through Playwright the first time. Run `./build.ps1 -Full -Browser` where a change reaches the package: it also packs the package and checks it holds exactly the files `scripts/packages/nuget.files` lists.
 
 In your pull request, explain the problem, the resulting behavior and how you verified the change.
 
@@ -48,7 +49,7 @@ DOMQL.NET follows [Dev Workflows `v1.0.0-preview.8`](https://github.com/AlonSoft
 
 **The version** is the package version, declared once, as `<Version>` in `src/Forma.DOMQL.NET/Forma.DOMQL.NET.csproj`. The package and the release's tag carry it, and the [changelog](CHANGELOG.md) records what each release changed in the API.
 
-**The gates.** The fast gate, `./build.ps1 -Browser`, runs the browser module's tests, the build with no warnings, the library's tests, the format check and the browser checks. The full gate, `./build.ps1 -Full -Browser`, runs it, then packs the package and its symbols into `artifacts/` and checks the package holds exactly the files `scripts/packages/nuget.files` lists.
+**The gates.** The fast gate, `./build.ps1 -Browser`, runs the documents' check, `scripts/Test-Documents.ps1`, the browser module's tests, the build with no warnings, the library's tests, the format check and the browser checks. The full gate, `./build.ps1 -Full -Browser`, runs it, then packs the package and its symbols into `artifacts/` and checks the package holds exactly the files `scripts/packages/nuget.files` lists.
 
 **The platforms.** DOMQL.NET is developed on Windows and checked on Linux, ubuntu-24.04, in CI, each with the .NET SDK `global.json` pins, Node 24, and the Chromium Playwright installs for the browser checks. Windows' tier is the gate on the development machine, and Linux's is CI's; a Linux tier on the development machine is [planned](docs/features-status.md#remaining).
 
