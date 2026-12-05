@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net11.0": {
+      "Microsoft.AspNetCore.App.Internal.Assets": {
+        "type": "Direct",
+        "requested": "[11.0.0, )",
+        "resolved": "11.0.0",
+        "contentHash": "Mc4ywjacnewbl9TPTfRaBxGpBJudLEHCpJrG4digzG5v32aJkC1PwCDHwSq0nPiuMftMVAqnlhl6nKZpW60Gwg=="
+      },
+      "formaui-net.DOMQL": {
+        "type": "Transitive",
+        "resolved": "1.0.0-preview.5",
+        "contentHash": "beTUrHOlF2GorilpssdDFjY7EYoD0YoDPKVtnOwY4NTBTCjqQHybZDNn+XpHK1pWVmas50qWCQ0JQmFYk1yUeQ=="
+      },
+      "formaui-net.DOMQL.NET": {
+        "type": "Project",
+        "dependencies": {
+          "formaui-net.DOMQL": "[1.0.0-preview.5, )"
+        }
+      }
+    }
+  }
+}

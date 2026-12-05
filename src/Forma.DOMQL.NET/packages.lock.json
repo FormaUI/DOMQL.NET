@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net11.0": {
+      "formaui-net.DOMQL": {
+        "type": "Direct",
+        "requested": "[1.0.0-preview.5, )",
+        "resolved": "1.0.0-preview.5",
+        "contentHash": "beTUrHOlF2GorilpssdDFjY7EYoD0YoDPKVtnOwY4NTBTCjqQHybZDNn+XpHK1pWVmas50qWCQ0JQmFYk1yUeQ=="
+      },
+      "Microsoft.JSInterop": {
+        "type": "Direct",
+        "requested": "[11.0.0, )",
+        "resolved": "11.0.0",
+        "contentHash": "JZlrW64sFEC8jptrWNUD/SsTiZXgH1fcAZawIUyVsAUGGg/FeEAKV8SfYh+wH8N009BAkCl38KRO/gYZu+QUhA=="
+      }
+    }
+  }
+}

@@ -12,6 +12,15 @@
     </PropertyGroup>
 
     <!--
+        Each project restores from its lock file, packages.lock.json, which pins every package it takes, DOMQL's release among them, to one exact version. CI restores in locked mode, so a lock out of
+        step with the project's references fails the restore.
+    -->
+    <PropertyGroup>
+        <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+        <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
+    </PropertyGroup>
+
+    <!--
         The DOMQL checkout DOMQL.NET builds and tests against: the one DOMQL_SOURCE names, or formaui-net.DOMQL beside this repository. Its tests read the change sets' conformance corpus there, and the
         browser module's tests DOMQL's sources.
     -->

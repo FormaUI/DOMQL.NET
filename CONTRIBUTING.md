@@ -77,6 +77,8 @@ DOMQL.NET follows [Dev Workflows `v1.0.0-preview.8`](https://github.com/AlonSoft
 | --- | --- | --- | --- | --- |
 | NuGet, `formaui-net.DOMQL.NET` | The library and its documentation file, and the browser module it serves at `_content/domql.net/`, with the README, license and notice, as `scripts/packages/nuget.files` lists them, and its symbols beside it | `net11.0` applications | nuget.org | `formaui-net.DOMQL`, the DOMQL release DOMQL.NET builds against, whose bundle the browser module imports, and Microsoft.JSInterop |
 
+The package declares DOMQL's release as the lowest version it works with. DOMQL.NET builds with that release exactly, as with every package it takes: each project's lock file, `packages.lock.json`, pins each package's version, and CI restores in locked mode, so a lock out of step with the references fails the restore. Taking another release of DOMQL changes the reference and the locks in a commit of their own.
+
 **The records,** each committed here:
 
 | Record | Where DOMQL.NET keeps it |
