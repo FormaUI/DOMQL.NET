@@ -212,3 +212,13 @@ Each decision taken without stopping to ask, with why and what was declined, for
 - **Declined:**
   - Publishing daily builds before `1.0.0`, which the release allows. DOMQL.NET's consumers take its previews, released when a change is ready, and a daily build would add a feed nobody installs from.
   - Dev Workflows' `documents` check in place of DOMQL.NET's own. Its own check reads DOMQL's links at the release DOMQL.NET builds against, and holds every link into Dev Workflows and every pin to the one release DOMQL.NET follows, which the shared check doesn't.
+
+<a id="d12"></a>
+
+## D12 — DOMQL.NET takes Dev Workflows' preview.12
+
+*December 8, 2026*
+
+- **Kind:** Process, approved.
+- **Decision:** DOMQL.NET follows [Dev Workflows `v1.0.0-preview.12`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.12/README.md) in place of its `v1.0.0-preview.11` ([D11](#d11)). The release changes only the tooling's `Start-VisibleRun`, which writes the command's own exit code, so a failed run held in a run slot reads as failed. Nothing in DOMQL.NET migrates.
+- **Why:** The owner's call: every project follows one release of Dev Workflows, and takes each preview in a change of its own.
