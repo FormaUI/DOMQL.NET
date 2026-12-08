@@ -11,6 +11,12 @@ git clone https://github.com/FormaUI/DOMQL.NET.git formaui-net.DOMQL.NET
 
 To build against a checkout elsewhere, set `DOMQL_SOURCE` to its path.
 
+The documents' check reads the commit the workflows pin Dev Workflows' actions to from a checkout of [Dev Workflows](https://github.com/AlonSoft-net/Dev-Workflows) at the release DOMQL.NET follows, `<tag>` as `CLAUDE.md` names it: the one `DEV_WORKFLOWS_SOURCE` names, or the one its tooling installs, `~/.dev-workflows/<tag>`, which this makes:
+
+```powershell
+git clone --branch <tag> https://github.com/AlonSoft-net/Dev-Workflows.git ~/.dev-workflows/<tag>
+```
+
 You need:
 
 - The .NET SDK `global.json` pins.

@@ -13,15 +13,18 @@ and checks that:
   anchor that file gives;
 - a link into DOMQL names the release DOMQL.NET builds against, the version of formaui-net.DOMQL the package project
   references, and a file and an anchor that release holds;
-- every link into Dev Workflows names one release, and every action a workflow calls from it is pinned to one full
-  commit with that release's tag beside it, and no workflow calls an action of FormaUI Versioning, which Dev Workflows
-  was. A record of the past, a decision or a changelog entry, links at the release it was made under.
+- every link into Dev Workflows names one release, and every action a workflow calls from it is pinned to the commit
+  that release's tag names, with the tag beside it, and no workflow calls an action of FormaUI Versioning, which Dev
+  Workflows was. A record of the past, a decision or a changelog entry, links at the release it was made under.
 
 Each problem is listed, and any problem fails the check.
 
 .NOTES
 DOMQL's documents are read from the history of a DOMQL checkout: the one DOMQL_SOURCE names, or formaui-net.DOMQL beside
 this repository. The release's tag is fetched where the checkout lacks it.
+
+The commit a Dev Workflows release's tag names is read from the history of a checkout at that release: the one
+DEV_WORKFLOWS_SOURCE names, or the one the tooling installs, ~/.dev-workflows/<tag>.
 
 .EXAMPLE
 ./scripts/Test-Documents.ps1
@@ -216,6 +219,19 @@ if ($actions.Count -eq 0) {
 }
 elseif ($commits.Count -ne 1 -or $commits[0] -notmatch '^[0-9a-f]{40}$') {
     $problems.Add("The workflows call Dev Workflows' actions at $($commits -join ', '), where they pin one full commit, the release's")
+}
+elseif ($tags.Count -eq 1) {
+    # The commit the release's tag names, read from the history of a Dev Workflows checkout at that release.
+    $tag = $tags[0]
+    $checkout = if ($env:DEV_WORKFLOWS_SOURCE) { [System.IO.Path]::GetFullPath($env:DEV_WORKFLOWS_SOURCE) } else { Join-Path $HOME '.dev-workflows' $tag }
+    $released = git -C $checkout rev-parse --verify --quiet "refs/tags/$tag^{commit}" 2>$null
+
+    if ($LASTEXITCODE -ne 0 -or -not $released) {
+        $problems.Add("Dev Workflows' $tag isn't a tag of $checkout, the checkout DEV_WORKFLOWS_SOURCE names or the tooling installs for that release")
+    }
+    elseif ($commits[0] -cne $released) {
+        $problems.Add("The workflows call Dev Workflows' actions at $($commits[0]), where its $tag is $released")
+    }
 }
 
 Write-Host "Checked $($documents.Count) documents and the $linkCount links they give, DOMQL's at $domqlTag, and the $($actions.Count) actions the workflows call from Dev Workflows."

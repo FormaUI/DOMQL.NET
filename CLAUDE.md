@@ -51,7 +51,7 @@ Add or update a test for every type changed, asserting exact requests, answers a
 | --- | --- | --- |
 | `dotnet test --solution Forma.DOMQL.NET.slnx` | Repository root | The library's tests |
 | `npm test --prefix tests/scripts` | Repository root | The browser module's tests |
-| `./scripts/Test-Documents.ps1` | Repository root | The documents' check: every link a document gives reaches its document and anchor, DOMQL's at the release DOMQL.NET builds against, and every link into Dev Workflows and action called from it names the release DOMQL.NET follows, a decision or a changelog entry the release it was made under |
+| `./scripts/Test-Documents.ps1` | Repository root | The documents' check: every link a document gives reaches its document and anchor, DOMQL's at the release DOMQL.NET builds against, and every link into Dev Workflows names the release DOMQL.NET follows, a decision or a changelog entry the release it was made under, and every action called from it the commit that release's tag names |
 | `./build.ps1` | Repository root | The documents' check, both test suites, the build with no warnings, and the format check |
 | `./build.ps1 -Browser` | Repository root | The fast gate: those, then the browser checks |
 | `./build.ps1 -Full -Browser` | Repository root | The full gate: the fast gate, then the package packed and checked against its file list |
