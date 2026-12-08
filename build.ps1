@@ -156,11 +156,11 @@ try {
         return
     }
 
+    Start-Step 'Packing the NuGet package'
     if (Test-Path $artifacts) {
         Remove-Item $artifacts -Recurse -Force
     }
 
-    Start-Step 'Packing the NuGet package'
     dotnet pack (Join-Path $root 'src' 'Forma.DOMQL.NET' 'Forma.DOMQL.NET.csproj') -c Release -nologo -o $artifacts -p:ContinuousIntegrationBuild=true
     if ($LASTEXITCODE -ne 0) {
         throw 'dotnet pack failed.'
