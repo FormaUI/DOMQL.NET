@@ -53,9 +53,9 @@ DOMQL.NET follows [Dev Workflows `v1.0.0-preview.13`](https://github.com/AlonSof
 
 **The affected set** of a change is worked out from the paths it changes, as the nightly run's parts are in `ci.yml`, and it runs before the change is pushed:
 
-- **The documents alone,** Markdown files and the workflows, reach the documents' check, `./scripts/Test-Documents.ps1`.
+- **The documents alone,** Markdown files other than `README.md`, which the package carries, and the workflows, reach the documents' check, `./scripts/Test-Documents.ps1`.
 - **Every other file a check reads** reaches the fast gate: the library and its browser module, the tests, the scripts, the solution and `Directory.Build.props`, `global.json`, `build.ps1`, `.editorconfig` and `.gitattributes`.
-- **What every check rests on, and what the package holds,** reach the full gate: `build.ps1`, `global.json`, `Directory.Build.props`, the package project, and `scripts/packages/`.
+- **What every check rests on, and what the package holds,** reach the full gate: `build.ps1`, `global.json`, `Directory.Build.props`, the package project, `scripts/packages/`, and the files the package carries beside the library: `README.md`, `LICENSE` and `NOTICE`.
 
 **The platforms.** DOMQL.NET is developed on Windows and checked on Linux, ubuntu-24.04, in CI, each with the .NET SDK `global.json` pins, Node 24, and the Chromium Playwright installs for the browser checks. Windows' tier is the gate on the development machine, and Linux's is CI's; a Linux tier on the development machine is [planned](docs/features-status.md#remaining).
 

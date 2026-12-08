@@ -58,7 +58,7 @@ jobs:
         run: Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "commit=$(git rev-parse HEAD)"
 
       # The schedule runs main's workflow, so it names the dev commit it checks. Each part's patterns name the files its checks read: the documents' check the documents and the workflows, and the
-      # library's every file its gate builds, tests or checks.
+      # library's every file its gate builds, tests, checks or packs, the README, the license and the notice the package carries among them.
       - name: Work out what dev's change reaches
         id: reach
         if: github.event_name == 'schedule'
@@ -66,7 +66,7 @@ jobs:
         with:
           parts: |
             documents: *.md .github/* scripts/Test-Documents.ps1
-            library: src/* tests/* scripts/* Directory.Build.props Forma.DOMQL.NET.slnx global.json build.ps1 .editorconfig .gitattributes
+            library: src/* tests/* scripts/* Directory.Build.props Forma.DOMQL.NET.slnx global.json build.ps1 .editorconfig .gitattributes LICENSE NOTICE README.md
           commit: ${{ steps.commit.outputs.commit }}
           ref: refs/heads/dev
 
