@@ -185,7 +185,7 @@ Each decision taken without stopping to ask, with why and what was declined, for
 
 ## D10 — DOMQL.NET follows Dev Workflows' preview.9, and CI runs on four occasions
 
-*December 5, 2026*
+*December 5, 2026, its nightly issues filed through Dev Workflows' action by [D11](#d11)*
 
 - **Kind:** Process, approved.
 - **Decision:** DOMQL.NET follows [Dev Workflows `v1.0.0-preview.9`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/README.md) in place of its `v1.0.0-preview.8` ([D9](#d9)).
@@ -194,3 +194,21 @@ Each decision taken without stopping to ask, with why and what was declined, for
   - **Links.** A document links into Dev Workflows at the release DOMQL.NET follows, and a record of the past, a decision or a changelog entry, at the release it was made under, which the documents' check allows.
 - **Why:** The owner's call, as in [D9](#d9), and a CI that runs only where nobody ran the gate, which a push's affected set does before it.
 - **Declined:** Building the nightly run's issues from each failing test. A job's failure names its log, which names the tests, so one issue for each part that fails is enough to find them.
+
+<a id="d11"></a>
+
+## D11 — DOMQL.NET takes Dev Workflows' preview.11
+
+*December 8, 2026*
+
+- **Kind:** Process, approved.
+- **Decision:** DOMQL.NET follows [Dev Workflows `v1.0.0-preview.11`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.11/README.md) in place of its `v1.0.0-preview.9` ([D10](#d10)), and takes `v1.0.0-preview.10`'s changes with it.
+  - **The nightly run** files its issues through Dev Workflows' `nightly-issues`, in place of DOMQL.NET's own step, which it generalizes. Its concurrency group is the schedule's own, so a run dispatched on `main` never cancels it. `reach` checks a commit a scheduled run failed on once, with one retry for a run that was cancelled or failed in the infrastructure.
+  - **A release run in progress** is never cancelled: a newer run for the tag waits for it to end, so nuget.org never holds part of a release.
+  - **A long-term line's branch,** `release/X.Y`, runs the full gate on its push, and its run keeps the package, as `candidate`'s does.
+  - **The kinds of release:** DOMQL.NET takes up the monthly and the long-term releases at its `1.0.0`.
+  - **`CLAUDE.md`** leaves out what the working rules now state: a failure never swallowed. It keeps DOMQL.NET's exception and its codes.
+- **Why:** The owner's call: every project follows one release of Dev Workflows, and takes each preview in a change of its own.
+- **Declined:**
+  - Publishing daily builds before `1.0.0`, which the release allows. DOMQL.NET's consumers take its previews, released when a change is ready, and a daily build would add a feed nobody installs from.
+  - Dev Workflows' `documents` check in place of DOMQL.NET's own. Its own check reads DOMQL's links at the release DOMQL.NET builds against, and holds every link into Dev Workflows and every pin to the one release DOMQL.NET follows, which the shared check doesn't.

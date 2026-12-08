@@ -2,7 +2,7 @@
 
 DOMQL.NET is DOMQL from a .NET application: a C# library over [DOMQL's connection](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/spec/connections.md), and the browser module that opens it. It ships as the NuGet package `formaui-net.DOMQL.NET`.
 
-DOMQL.NET follows [Dev Workflows `v1.0.0-preview.9`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/README.md), whose documents at that tag are its rules: how it versions, branches, commits, verifies, releases and packages its work, and keeps its records. [Contributing](CONTRIBUTING.md#versions-and-releases) states what those rules leave to DOMQL.NET, and this file what is particular to working on it.
+DOMQL.NET follows [Dev Workflows `v1.0.0-preview.11`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.11/README.md), whose documents at that tag are its rules: how it versions, branches, commits, verifies, releases and packages its work, and keeps its records. [Contributing](CONTRIBUTING.md#versions-and-releases) states what those rules leave to DOMQL.NET, and this file what is particular to working on it.
 
 ## Before making a change
 
@@ -40,7 +40,7 @@ DOMQL.NET builds and tests against a DOMQL checkout: the one `DOMQL_SOURCE` name
 
 - Express one concept per type. Supply collaborators through its constructor, and keep implementation details private.
 - Run every handler, and every failure a handler hears, on the synchronization context the connection's operations were started on.
-- Report failures at their origin as a `DomqlException` with its code; never swallow one.
+- Report a failure as a `DomqlException` with its code.
 - Keep DOMQL.NET independent of its consumers: its sources and documents describe it as serving .NET applications, never one framework.
 
 ## Tests and verification

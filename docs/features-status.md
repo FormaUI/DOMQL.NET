@@ -25,11 +25,12 @@
 | --- | --- |
 | A reaction's result reaching the subscription's handler beside its event, each mapped onto a type the host names | DOMQL's connection, which delivers a subscription's event alone, leaving each reaction's result in the browser |
 | A watch's `reportOn`, the parts of its result whose change alone has a snapshot reported, which DOMQL's connection takes among a watch's options | A type for a path into a result, its field names and list indices |
-| A Linux tier on the development machine, so a failure only Linux shows is found before CI, as [platforms](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/docs/verification.md#platforms) sets out | A container image holding the .NET SDK `global.json` pins, Node 24, PowerShell and Chromium's system libraries, and a command that runs `./build.ps1 -Browser` in it on the working tree |
-| The runs' budgets: each gate's disk and memory, stated in [contributing](../CONTRIBUTING.md#versions-and-releases) and a run checked against them, so a run that outgrows CI's runner fails on the development machine first, as [resources](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/docs/verification.md#resources) sets out | Each gate measured on CI's runner |
+| A Linux tier on the development machine, so a failure only Linux shows is found before CI, as [platforms](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.11/docs/verification.md#platforms) sets out | A container image holding the .NET SDK `global.json` pins, Node 24, PowerShell and Chromium's system libraries, and a command that runs `./build.ps1 -Browser` in it on the working tree |
+| The runs' budgets: each gate's disk and memory, stated in [contributing](../CONTRIBUTING.md#versions-and-releases) and a run checked against them, so a run that outgrows CI's runner fails on the development machine first, as [resources](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.11/docs/verification.md#resources) sets out | Each gate measured on CI's runner |
+| The monthly release and, once a year, a long-term release on a branch of its own, `release/X.Y`, whose push runs the full gate and keeps the package, as Dev Workflows' [kinds of release](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.11/docs/versions.md#kinds-of-release) set out | DOMQL.NET's `1.0.0` |
 
 <a id="requests"></a>
 
 ## Requests
 
-The requests DOMQL.NET files with another project, and those it answers for one, as [Dev Workflows' requests](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/docs/requests.md) set out: each under DOMQL.NET's number, from `R1`, with the other side's number for it, what it needs, and the release that answers it. None is open.
+The requests DOMQL.NET files with another project, and those it answers for one, as [Dev Workflows' requests](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.11/docs/requests.md) set out: each under DOMQL.NET's number, from `R1`, with the other side's number for it, what it needs, and the release that answers it. None is open.
