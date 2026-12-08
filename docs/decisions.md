@@ -222,3 +222,13 @@ Each decision taken without stopping to ask, with why and what was declined, for
 - **Kind:** Process, approved.
 - **Decision:** DOMQL.NET follows [Dev Workflows `v1.0.0-preview.12`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.12/README.md) in place of its `v1.0.0-preview.11` ([D11](#d11)). The release changes only the tooling's `Start-VisibleRun`, which writes the command's own exit code, so a failed run held in a run slot reads as failed. Nothing in DOMQL.NET migrates.
 - **Why:** The owner's call: every project follows one release of Dev Workflows, and takes each preview in a change of its own.
+
+<a id="d13"></a>
+
+## D13 — DOMQL.NET takes Dev Workflows' preview.13
+
+*December 8, 2026*
+
+- **Kind:** Process, approved.
+- **Decision:** DOMQL.NET follows [Dev Workflows `v1.0.0-preview.13`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.13/README.md) in place of its `v1.0.0-preview.12` ([D12](#d12)). The release changes only the CI watcher, which runs from Dev Workflows' own repository, so nothing in DOMQL.NET changes or migrates.
+- **Why:** The owner's call: every project follows one release of Dev Workflows, and takes each preview in a change of its own.

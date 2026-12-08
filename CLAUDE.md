@@ -2,7 +2,7 @@
 
 DOMQL.NET is DOMQL from a .NET application: a C# library over [DOMQL's connection](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/spec/connections.md), and the browser module that opens it. It ships as the NuGet package `formaui-net.DOMQL.NET`.
 
-DOMQL.NET follows [Dev Workflows `v1.0.0-preview.12`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.12/README.md), whose documents at that tag are its rules: how it versions, branches, commits, verifies, releases and packages its work, and keeps its records. [Contributing](CONTRIBUTING.md#versions-and-releases) states what those rules leave to DOMQL.NET, and this file what is particular to working on it.
+DOMQL.NET follows [Dev Workflows `v1.0.0-preview.13`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.13/README.md), whose documents at that tag are its rules: how it versions, branches, commits, verifies, releases and packages its work, and keeps its records. [Contributing](CONTRIBUTING.md#versions-and-releases) states what those rules leave to DOMQL.NET, and this file what is particular to working on it.
 
 ## Before making a change
 

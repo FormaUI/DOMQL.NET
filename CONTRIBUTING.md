@@ -37,15 +37,15 @@ In your pull request, explain the problem, the resulting behavior and how you ve
 
 ## Commit messages
 
-Commits follow [Dev Workflows' commits](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.12/docs/commits.md), with the scope `domql-net`: a title under 50 characters, lowercase and imperative, one purpose per commit.
+Commits follow [Dev Workflows' commits](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.13/docs/commits.md), with the scope `domql-net`: a title under 50 characters, lowercase and imperative, one purpose per commit.
 
 <a id="versions-and-releases"></a>
 
 ## Versions and releases
 
-DOMQL.NET follows [Dev Workflows `v1.0.0-preview.12`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.12/README.md), the rules it versions, branches, commits, verifies, releases and packages its work by, and keeps its records by. DOMQL.NET states here what those rules leave to a project.
+DOMQL.NET follows [Dev Workflows `v1.0.0-preview.13`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.13/README.md), the rules it versions, branches, commits, verifies, releases and packages its work by, and keeps its records by. DOMQL.NET states here what those rules leave to a project.
 
-**The public contract,** which the [stages](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.12/docs/versions.md#stages)' promises cover, is DOMQL.NET's API, as its [specification](spec/README.md) states it. The connection it speaks is DOMQL's contract, and the language a query is written in is Nexo's.
+**The public contract,** which the [stages](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.13/docs/versions.md#stages)' promises cover, is DOMQL.NET's API, as its [specification](spec/README.md) states it. The connection it speaks is DOMQL's contract, and the language a query is written in is Nexo's.
 
 **The version** is the package version, declared once, as `<Version>` in `src/Forma.DOMQL.NET/Forma.DOMQL.NET.csproj`. The package and the release's tag carry it, and the [changelog](CHANGELOG.md) records what each release changed in the API.
 
@@ -66,8 +66,8 @@ DOMQL.NET follows [Dev Workflows `v1.0.0-preview.12`](https://github.com/AlonSof
 | Workflow | Runs on | What it does |
 | --- | --- | --- |
 | `ci.yml` | The four occasions CI runs on: a push of an integration branch, `integration/<name>`; a push of `candidate` or of a long-term line's branch, `release/X.Y`; the nightly schedule, which checks `dev` where it moved since the gate last passed on it; and a run dispatched by hand, which states its reason. An outside contributor's pull request runs it too, and a push to `dev` or to a fix or feature branch runs nothing, its gate having run before the push | The full gate, against DOMQL checked out at the release the package depends on, and on `candidate` or a long-term line's branch keeps the package it built as its `packages` artifact; an outside contributor's pull request runs the fast gate. The nightly run checks only the parts `dev`'s change reaches, which Dev Workflows' `reach` works out from the commit its last passing run checked, the documents' check alone where the change reaches the documents alone, and files each part that fails as an issue labeled `nightly`, or adds the night to the one open for it, through Dev Workflows' `nightly-issues`. It checks each commit once: it skips a commit an earlier nightly run failed on, and checks one again only where that run was cancelled or failed in the infrastructure. Its last job, `Gate`, gives the run's one status. A newer run on a ref cancels the one in progress. The nightly run has a group of its own, so only the next nightly run cancels it |
-| `promotion.yml` | A pull request into `main` | The [promotion check](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.12/docs/releases.md#promotion) |
-| `release.yml` | A `v*` tag's push, in the `release` environment, which only `v*` tags deploy to | The [release check](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.12/docs/releases.md#the-release-check), then the full gate's package and its symbols attached to the tag's GitHub release with their digests, and published to nuget.org through trusted publishing. A run for the tag waits for the one in progress and never cancels it |
+| `promotion.yml` | A pull request into `main` | The [promotion check](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.13/docs/releases.md#promotion) |
+| `release.yml` | A `v*` tag's push, in the `release` environment, which only `v*` tags deploy to | The [release check](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.13/docs/releases.md#the-release-check), then the full gate's package and its symbols attached to the tag's GitHub release with their digests, and published to nuget.org through trusted publishing. A run for the tag waits for the one in progress and never cancels it |
 
 `dev` and `main` require `ci.yml`'s `Gate`, and `main` the `Promotion` check too, as the rulesets Dev Workflows defines hold them; a push to `dev` meets the requirement through the admins' bypass, its gate having run before it.
 
@@ -92,9 +92,9 @@ The package declares DOMQL's release as the lowest version it works with. DOMQL.
 
 ## Cut a release
 
-A release is a candidate that passed its full gate, promoted to `main` and tagged there, as [Dev Workflows' releases](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.12/docs/releases.md) set out. Publishing its package is the step after it.
+A release is a candidate that passed its full gate, promoted to `main` and tagged there, as [Dev Workflows' releases](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.13/docs/releases.md) set out. Publishing its package is the step after it.
 
-1. **Set the release on `dev`.** Pause merges unrelated to it, as [stabilizing a candidate](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.12/docs/branches.md#stabilizing-a-candidate) sets out. Check that the package project declares the release's version, `<Version>`, and the DOMQL release it depends on, with DOMQL's documents linked at that release, and date the changelog's newest entry by the day of the release.
+1. **Set the release on `dev`.** Pause merges unrelated to it, as [stabilizing a candidate](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.13/docs/branches.md#stabilizing-a-candidate) sets out. Check that the package project declares the release's version, `<Version>`, and the DOMQL release it depends on, with DOMQL's documents linked at that release, and date the changelog's newest entry by the day of the release.
 2. **Select the candidate.** Fast-forward `candidate` to `dev`'s tip, `git push origin dev:candidate`. `ci.yml` runs the full gate on it, against DOMQL checked out at the release the package depends on, and keeps the package. A fix lands on `dev`, and `candidate` moves to the corrected tip.
 3. **Promote it.** Open a pull request from `candidate` into `main`, which `promotion.yml` checks. Once the check passes, a release signer fast-forwards `main` to it, `git push origin candidate:main`.
 4. **Tag it.** A release signer tags `main`'s commit with an annotated, signed tag, `git tag -s v1.0.0-preview.1 -m "DOMQL.NET 1.0.0-preview.1"`, and pushes it, `git push origin v1.0.0-preview.1`. A pushed tag is never moved or deleted.
