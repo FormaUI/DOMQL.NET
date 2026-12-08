@@ -79,7 +79,8 @@ jobs:
     needs: plan
     if: needs.plan.outputs.documents == 'true'
     runs-on: ubuntu-24.04
-    # The check reads DOMQL's documents from a DOMQL checkout beside DOMQL.NET's, formaui-net.DOMQL beside formaui-net.DOMQL.NET, at the release the package depends on.
+    # The check reads DOMQL's documents from a DOMQL checkout beside DOMQL.NET's, formaui-net.DOMQL beside formaui-net.DOMQL.NET, at the release the package depends on, and the commit the
+    # workflows pin Dev Workflows' actions to from a Dev Workflows checkout at the release DOMQL.NET follows.
     defaults:
       run:
         working-directory: formaui-net.DOMQL.NET
@@ -103,7 +104,13 @@ jobs:
       # The tag of the Dev Workflows release DOMQL.NET follows, which CLAUDE.md names.
       - name: Read the Dev Workflows release
         id: dev-workflows
-        run: echo "tag=$(grep -oP 'AlonSoft-net/Dev-Workflows/blob/\K[^/]+' CLAUDE.md | head -n 1)" >> "$GITHUB_OUTPUT"
+        run: |
+          tag=$(grep -oP 'AlonSoft-net/Dev-Workflows/blob/\K[^/]+' CLAUDE.md | head -n 1)
+          if [ -z "$tag" ]; then
+            echo "::error::CLAUDE.md links to no release of Dev Workflows."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       # Dev Workflows at that release, whose tag names the commit the workflows pin its actions to, which the documents' check reads.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -123,7 +130,8 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       KEEPS_PACKAGES: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/candidate' || startsWith(github.ref, 'refs/heads/release/')) }}
-    # DOMQL.NET tests against a DOMQL checkout beside its own, formaui-net.DOMQL beside formaui-net.DOMQL.NET, at the release its package depends on.
+    # DOMQL.NET tests against a DOMQL checkout beside its own, formaui-net.DOMQL beside formaui-net.DOMQL.NET, at the release its package depends on. Its documents' check reads the commit
+    # the workflows pin Dev Workflows' actions to from a Dev Workflows checkout at the release DOMQL.NET follows.
     defaults:
       run:
         working-directory: formaui-net.DOMQL.NET
@@ -147,7 +155,13 @@ jobs:
       # The tag of the Dev Workflows release DOMQL.NET follows, which CLAUDE.md names.
       - name: Read the Dev Workflows release
         id: dev-workflows
-        run: echo "tag=$(grep -oP 'AlonSoft-net/Dev-Workflows/blob/\K[^/]+' CLAUDE.md | head -n 1)" >> "$GITHUB_OUTPUT"
+        run: |
+          tag=$(grep -oP 'AlonSoft-net/Dev-Workflows/blob/\K[^/]+' CLAUDE.md | head -n 1)
+          if [ -z "$tag" ]; then
+            echo "::error::CLAUDE.md links to no release of Dev Workflows."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       # Dev Workflows at that release, whose tag names the commit the workflows pin its actions to, which the documents' check reads.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
