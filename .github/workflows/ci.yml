@@ -64,7 +64,7 @@ jobs:
       - name: Work out what dev's change reaches
         id: reach
         if: github.event_name == 'schedule'
-        uses: AlonSoft-net/Dev-Workflows/actions/reach@e44bc123cd4a787c00d883827f25d0dd656941ba # v1.0.0-preview.16
+        uses: AlonSoft-net/Dev-Workflows/actions/reach@2d091dce8b3253c6362c3b778da231d72c4770bc # v1.0.0-preview.17
         with:
           parts: |
             documents: *.md .github/* scripts/Test-Documents.ps1
@@ -193,8 +193,8 @@ jobs:
           dotnet-version: ${{ steps.sdk.outputs.version }}
 
       # On an SDK taker's branch, the lock files the patch moves, kept for the taker's next commit before the gate's locked restore fails on them; elsewhere, nothing.
-      # It restores from the workspace's root, where no global.json applies, so it takes the one SDK the folder above holds: the pin.
-      - uses: AlonSoft-net/Dev-Workflows/actions/sdk-locks@e44bc123cd4a787c00d883827f25d0dd656941ba # v1.0.0-preview.16
+      # It restores in the solution's folder, so global.json there chooses the SDK: the pin, the one SDK the step above installs.
+      - uses: AlonSoft-net/Dev-Workflows/actions/sdk-locks@2d091dce8b3253c6362c3b778da231d72c4770bc # v1.0.0-preview.17
         with:
           path: formaui-net.DOMQL.NET
           restore: Forma.DOMQL.NET.slnx
@@ -261,7 +261,7 @@ jobs:
     permissions:
       issues: write
     steps:
-      - uses: AlonSoft-net/Dev-Workflows/actions/nightly-issues@e44bc123cd4a787c00d883827f25d0dd656941ba # v1.0.0-preview.16
+      - uses: AlonSoft-net/Dev-Workflows/actions/nightly-issues@2d091dce8b3253c6362c3b778da231d72c4770bc # v1.0.0-preview.17
         with:
           results: ${{ toJSON(needs) }}
           commit: ${{ needs.plan.outputs.commit }}
