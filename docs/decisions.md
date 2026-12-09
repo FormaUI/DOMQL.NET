@@ -280,3 +280,13 @@ Each decision taken without stopping to ask, with why and what was declined, for
 - **Decision:** Once the SDK taker's App exists, it bypasses the organization's Pull requests ruleset, as well as the repository's, which the rulesets command gives it as `-TakerApp`.
 - **Why:** The owner's call. The organization's ruleset asks every repository's `dev` for a pull request, and the taker fast-forwards `dev` once its integration run passes, so without the bypass it takes no patch. The organization's Branch history ruleset needs no bypass: GitHub signs the taker's commits, and they reach `dev` by fast-forward.
 - **Declined:** Leaving the organization's ruleset as it is: the taker couldn't fast-forward `dev` in any repository.
+
+<a id="d18"></a>
+
+## D18 — DOMQL.NET takes Dev Workflows' preview.16
+
+*December 9, 2026*
+
+- **Kind:** Process, approved.
+- **Decision:** DOMQL.NET follows [Dev Workflows `v1.0.0-preview.16`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.16/README.md) in place of its `v1.0.0-preview.15` ([D16](#d16)). The release changes only the [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.16/README.md#the-sdk-taker): its action `sdk-locks` takes the repository's checkout as `path`, and its example reads the SDK pin into a variable of its own, as DOMQL.NET's full workflow already does. It answers [R1](features-status.md#r1): DOMQL.NET's full workflow runs `sdk-locks` in its library job, once the SDK is installed and before the gate's locked restore, on its checkout, `formaui-net.DOMQL.NET`, and its solution, `Forma.DOMQL.NET.slnx`. On a taker's branch it keeps the lock files the patch moves, at their paths in the repository, and fails the run, so the taker makes its commit again with them; on any other branch it does nothing. Adding `sdk-locks` is the migration the SDK taker asks of a project that keeps lock files, so it lands in the take, which closes R1. Nothing else migrates.
+- **Why:** The owner's call: every project follows one release of Dev Workflows, and takes each preview in a change of its own.
