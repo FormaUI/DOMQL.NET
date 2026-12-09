@@ -259,3 +259,13 @@ Each decision taken without stopping to ask, with why and what was declined, for
 - **Declined:**
   - Keeping `disable` with the pin moved: the next update that replaces a patch fails every build again.
   - CI installing the SDK from `global.json` itself: setup-dotnet installs the newest patch of the band for a pin that rolls forward, so a new patch would change a result with no commit.
+
+<a id="d16"></a>
+
+## D16 — DOMQL.NET takes Dev Workflows' preview.15
+
+*December 9, 2026*
+
+- **Kind:** Process, approved.
+- **Decision:** DOMQL.NET follows [Dev Workflows `v1.0.0-preview.15`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.15/README.md) in place of its `v1.0.0-preview.14` ([D14](#d14)). The release changes only the [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.15/README.md#the-sdk-taker): it reads every `global.json` on `dev`, at any depth, and its new action `sdk-locks` keeps the lock files a patch moves, so the taker makes its commit again with them. No rule DOMQL.NET follows changes, so nothing migrates. DOMQL.NET adds `sdk-locks` once the action takes a repository checked out in a folder of the workspace, where DOMQL.NET's full workflow checks it out, as [R1](features-status.md#r1) follows.
+- **Why:** The owner's call: every project follows one release of Dev Workflows, and takes each preview in a change of its own.
