@@ -19,7 +19,7 @@ git clone --branch <tag> https://github.com/AlonSoft-net/Dev-Workflows.git ~/.de
 
 You need:
 
-- The .NET SDK `global.json` pins.
+- The .NET SDK `global.json` pins, or a later patch of its feature band.
 - Node.js 24, for the browser module's tests and for DOMQL's sources they read.
 - PowerShell 7, for `build.ps1`.
 
