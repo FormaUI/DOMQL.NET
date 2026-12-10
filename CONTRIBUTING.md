@@ -65,7 +65,7 @@ DOMQL.NET follows [Dev Workflows `v1.0.0-preview.17`](https://github.com/AlonSof
 
 **The platforms.** DOMQL.NET is developed on Windows and checked on Linux, ubuntu-24.04, in CI, each with the .NET SDK `global.json` pins, Node 24, and the Chromium Playwright installs for the browser checks. Windows' tier is the gate on the development machine, and Linux's is CI's; a Linux tier on the development machine is [planned](docs/features-status.md#remaining).
 
-**SDK patches** come through Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.17/README.md#the-sdk-taker), which DOMQL.NET opts into with `.github/sdk-taker.json` on `dev`. It commits each newer patch of the pinned feature band to `integration/sdk-<version>`, with the lock files the patch moves, and fast-forwards `dev` once `ci.yml` passes there.
+**SDK patches** come through Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.17/README.md#the-sdk-taker). DOMQL.NET opts in twice while Dev Workflows moves the taker: with `.github/sdk-taker.json` on `dev`, which today's taker reads, and with `dev-workflows.json` at the root, which the taker in Dev Workflows' automation reads instead, as [D20](docs/decisions.md#d20) records. The taker commits each newer patch of the pinned feature band to `integration/sdk-<version>`, with the lock files the patch moves, and fast-forwards `dev` once `ci.yml` passes there. `dev-workflows.json` also turns on the CI watcher, which reports DOMQL.NET's failed runs and an overdue nightly `ci.yml` run.
 
 **What its runs take,** each gate's disk and memory, is [planned](docs/features-status.md#remaining).
 
