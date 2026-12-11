@@ -43,7 +43,7 @@ In your pull request, explain the problem, the resulting behavior and how you ve
 
 ## Commit messages
 
-Commits follow [Dev Workflows' commits](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.17/docs/commits.md), with the scope `domql-net`: a title under 50 characters, lowercase and imperative, one purpose per commit.
+Commits follow [Dev Workflows' commits](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.17/docs/commits.md): one purpose per commit, passing the gate on its own, a title under 50 characters, lowercase and imperative, and no attribution trailer. A commit's scope names the area of DOMQL.NET the change belongs to, as `fix(connection): …`, and is left out where the change spans DOMQL.NET, as [D22](docs/decisions.md#d22) records.
 
 <a id="versions-and-releases"></a>
 

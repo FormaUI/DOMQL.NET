@@ -62,4 +62,4 @@ A change's affected set is worked out from the paths it changes, as [contributin
 
 ## Commit messages
 
-A commit's scope is `domql-net`.
+Write each commit as [contributing](CONTRIBUTING.md#commit-messages) sets out.
