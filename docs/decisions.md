@@ -1,6 +1,9 @@
 # Decisions
 
-Each decision taken without stopping to ask, with why and what was declined, for review. DOMQL's own decisions, which DOMQL.NET builds on, are [DOMQL's](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/docs/decisions.md).
+Every decision a later session must keep, the maintainer's or a session's own, kept here so it can be reviewed. DOMQL's own decisions, which DOMQL.NET builds on, are [DOMQL's](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/docs/decisions.md).
+
+- An entry says what was decided, who decided it and when, why, what was turned down, and the maintainer's review once there is one, as [Dev-Workflows' records](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/docs/records.md#what-outlives-a-session) set out. The entries before [D23](#d23) keep the form they were written in.
+- A decision that changes is superseded, never rewritten: its entry stays, and its date line names the entry that replaces it, or the part it replaces.
 
 <a id="d1"></a>
 
@@ -163,7 +166,7 @@ Each decision taken without stopping to ask, with why and what was declined, for
 
 ## D9 — DOMQL.NET follows Dev Workflows
 
-*December 5, 2026*
+*December 5, 2026, its cancelling of a run in progress set by [D23](#d23)*
 
 - **Kind:** Process, approved.
 - **Decision:** DOMQL.NET follows [Dev Workflows `v1.0.0-preview.8`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/README.md), which FormaUI Versioning became, in place of Versioning's `v1.0.0-preview.1`. [Contributing](../CONTRIBUTING.md#versions-and-releases) states what its rules leave to DOMQL.NET.
@@ -171,7 +174,7 @@ Each decision taken without stopping to ask, with why and what was declined, for
   - **Its actions** are called by the release's commit, with the tag beside it, and a document links into Dev Workflows at the release's tag.
   - **Its documents have a check of their own,** `scripts/Test-Documents.ps1`, which the gate runs first: every link a document gives reaches its document and anchor, DOMQL's read at the release DOMQL.NET builds against from the DOMQL checkout's history, and every link into Dev Workflows and action called from it names one release.
   - **CI runs what a change reaches.** A first job works out the parts a change reaches through Dev Workflows' `reach`, counted from the newest commit `ci.yml` passed on: the documents' check runs where a change reaches the documents alone, and the fast gate where it reaches the library, whose gate runs the documents' check first. A push to `candidate` and a dispatched run reach every part. A last job, `Gate`, gives the run's one status, which the rulesets require. A newer run on a ref cancels the one in progress, and a run dispatched by hand states its reason.
-  - **It restores locked.** Each project keeps a lock file, `packages.lock.json`, which pins every package it takes, DOMQL's release among them, to one exact version, and CI restores in locked mode, as Dev Workflows' [taking a release](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/requests.md#taking-a-release) asks. The package still declares DOMQL's release as the lowest version it works with, as Dev Workflows' [dependencies](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/packages.md#dependencies) ask of a package.
+  - **It restores locked.** Each project keeps a lock file, `packages.lock.json`, which pins every package it takes, DOMQL's release among them, to one exact version, and CI restores in locked mode, as Dev Workflows' [taking a release](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/docs/requests.md#taking-a-release) asks. The package still declares DOMQL's release as the lowest version it works with, as Dev Workflows' [dependencies](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/docs/packages.md#dependencies) ask of a package.
   - **Its records** are the decisions, here, and the [status](features-status.md), which holds what remains and its [requests](features-status.md#requests).
   - **Planned:** the nightly run, a Linux tier on the development machine, and the runs' budgets, each in [what remains](features-status.md#remaining) with what it needs.
 - **Why:**
@@ -185,7 +188,7 @@ Each decision taken without stopping to ask, with why and what was declined, for
 
 ## D10 — DOMQL.NET follows Dev Workflows' preview.9, and CI runs on four occasions
 
-*December 5, 2026, its nightly issues filed through Dev Workflows' action by [D11](#d11)*
+*December 5, 2026, its nightly issues filed through Dev Workflows' action by [D11](#d11), and its links and the nightly run's reports set by [D23](#d23)*
 
 - **Kind:** Process, approved.
 - **Decision:** DOMQL.NET follows [Dev Workflows `v1.0.0-preview.9`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/README.md) in place of its `v1.0.0-preview.8` ([D9](#d9)).
@@ -199,7 +202,7 @@ Each decision taken without stopping to ask, with why and what was declined, for
 
 ## D11 — DOMQL.NET takes Dev Workflows' preview.11
 
-*December 8, 2026*
+*December 8, 2026, its nightly issues and the schedule's concurrency group replaced by [D23](#d23)*
 
 - **Kind:** Process, approved.
 - **Decision:** DOMQL.NET follows [Dev Workflows `v1.0.0-preview.11`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.11/README.md) in place of its `v1.0.0-preview.9` ([D10](#d10)), and takes `v1.0.0-preview.10`'s changes with it.
@@ -285,7 +288,7 @@ Each decision taken without stopping to ask, with why and what was declined, for
 
 ## D18 — DOMQL.NET takes Dev Workflows' preview.16
 
-*December 9, 2026*
+*December 9, 2026, its `sdk-locks` on every other branch set by [D23](#d23)*
 
 - **Kind:** Process, approved.
 - **Decision:** DOMQL.NET follows [Dev Workflows `v1.0.0-preview.16`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.16/README.md) in place of its `v1.0.0-preview.15` ([D16](#d16)). The release changes only the [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.16/README.md#the-sdk-taker): its action `sdk-locks` takes the repository's checkout as `path`, and its example reads the SDK pin into a variable of its own, as DOMQL.NET's full workflow already does. It answers [R1](features-status.md#r1): DOMQL.NET's full workflow runs `sdk-locks` in its library job, once the SDK is installed and before the gate's locked restore, on its checkout, `formaui-net.DOMQL.NET`, and its solution, `Forma.DOMQL.NET.slnx`. On a taker's branch it keeps the lock files the patch moves, at their paths in the repository, and fails the run, so the taker makes its commit again with them; on any other branch it does nothing. Adding `sdk-locks` is the migration the SDK taker asks of a project that keeps lock files, so it lands in the take, which closes R1. Nothing else migrates.
@@ -330,6 +333,26 @@ Each decision taken without stopping to ask, with why and what was declined, for
 *December 11, 2026*
 
 - **Kind:** Process, approved.
-- **Decision:** a commit's scope names the area of DOMQL.NET the change belongs to, in DOMQL.NET's own vocabulary, as `connection`, and is left out where the change spans DOMQL.NET, as [Dev Workflows' commits](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.17/docs/commits.md) set out. The commits Dev Workflows' commands make follow the same rule.
+- **Decision:** a commit's scope names the area of DOMQL.NET the change belongs to, in DOMQL.NET's own vocabulary, as `connection`, and is left out where the change spans DOMQL.NET, as [Dev Workflows' commits](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/docs/commits.md) set out. The commits Dev Workflows' commands make follow the same rule.
 - **Why:** The owner's call: Dev Workflows changes only in ways that serve every project alike, so its commands write commits by its own rule. A scope that names the whole project departs from that rule in every commit, and tells a reader nothing the repository doesn't.
 - **Declined:** Keeping the scope `domql-net` on every commit, with the commits Dev Workflows' commands make as exceptions.
+
+<a id="d23"></a>
+
+## D23 — DOMQL.NET takes Dev-Workflows 1.0.0-rc.1
+
+*December 15, 2026, by the maintainer*
+
+- **Kind:** Process, approved: the maintainer had every project take the release whole.
+- **Decision:** DOMQL.NET follows [Dev-Workflows `v1.0.0-rc.1`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/README.md) in place of its `v1.0.0-preview.17` ([D19](#d19)), migrating as each release between them says, and takes it whole, in one commit. It carries `v1.0.0-preview.27`'s rules, skills, tooling and rulesets, with its own version labels.
+  - **Releases.** A release is the candidate's commit DOMQL.NET's known consumers tested, which the [release command](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/README.md#the-release-command) moves `main` to and tags, with no promotion pull request. The run of a push to `candidate` keeps a record of the commit, the version it declares and each file's digest, through `actions/gate-record` run in DOMQL.NET's checkout, `formaui-net.DOMQL.NET`, and the release command and the release check hold the release to it. `promotion.yml` is removed, and the ruleset named Promotion lets only the admins update `main`.
+  - **The checks.** `ci.yml`'s documents and library jobs are `checks.yml`, which `ci.yml` calls with the commit and the parts that run: at its own commit, and on the nightly run at `dev`, so the nightly run takes `dev`'s checks as `dev` holds them when the run starts. `checks.yml` landed on `dev` in a commit of its own before the `ci.yml` that calls it, since GitHub loads a called workflow even where its job is skipped.
+  - **CI's reports.** Dev-Workflows' [CI watcher](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/README.md#the-ci-watcher), which `dev-workflows.json` turns on, reports a failed run once, naming its failed jobs, so the nightly run files no issue of its own, in place of [D11](#d11)'s `nightly-issues`.
+  - **Concurrency.** A run cancels only the run in progress of the same event on the same ref, `${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}`, so a run dispatched on `candidate` leaves the push run the release needs to finish. It replaces [D9](#d9)'s rule that a newer run on a ref cancels the one in progress, and [D11](#d11)'s concurrency group of the schedule's own, since the event's name sets the schedule's runs apart.
+  - **Lock files.** `sdk-locks` holds the lock files on every branch but an SDK taker's to a restore that evaluates every package afresh with the pin, so a commit that leaves them out of step fails where it's made. It replaces [D18](#d18)'s `sdk-locks`, which did nothing on any branch but a taker's.
+  - **Links.** A link in a decision or a changelog entry moves with each take where its sentence states what holds now, and keeps its release where it tells what happened or belongs to a superseded decision, as [taking a release](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/docs/requests.md#taking-a-release) sets out, in place of [D10](#d10)'s record of the past at the release it was made under. The documents' check holds every other link to the release DOMQL.NET follows, and the take's review holds those in the decisions and the changelog.
+  - **The name** is written Dev-Workflows, with its hyphen, in the documents in force.
+- **Why:** The maintainer's call: every project takes `1.0.0-rc.1` whole. Its releases hold a release to the commit its consumers tested and the package its gate built, by digest, and the releases between carry what it builds on: the checks taken from `dev`, the watcher's reports, and the concurrency that lets a release's push run finish.
+- **Declined:**
+  - Taking `v1.0.0-preview.18` to `v1.0.0-rc.1` one at a time: each would be a change of its own, and DOMQL.NET needed none of them before this one.
+  - Keeping `nightly-issues` beside the watcher, which would report each nightly failure twice.

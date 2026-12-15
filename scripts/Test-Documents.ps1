@@ -13,9 +13,11 @@ and checks that:
   anchor that file gives;
 - a link into DOMQL names the release DOMQL.NET builds against, the version of formaui-net.DOMQL the package project
   references, and a file and an anchor that release holds;
-- every link into Dev Workflows names one release, and every action a workflow calls from it is pinned to the commit
-  that release's tag names, with the tag beside it, and no workflow calls an action of FormaUI Versioning, which Dev
-  Workflows was. A record of the past, a decision or a changelog entry, links at the release it was made under.
+- every link into Dev-Workflows outside the decisions and the changelog names one release, and every action a workflow
+  calls from it is pinned to the commit that release's tag names, with the tag beside it, and no workflow calls an
+  action of FormaUI Versioning, which Dev-Workflows was. A link in a decision or a changelog entry keeps its release
+  where its sentence tells what happened or it belongs to a superseded decision, and moves with each take where it
+  states what holds now, which the take's review holds rather than this check.
 
 Each problem is listed, and any problem fails the check.
 
@@ -23,7 +25,7 @@ Each problem is listed, and any problem fails the check.
 DOMQL's documents are read from the history of a DOMQL checkout: the one DOMQL_SOURCE names, or formaui-net.DOMQL beside
 this repository. The release's tag is fetched where the checkout lacks it.
 
-The commit a Dev Workflows release's tag names is read from the history of a checkout at that release: the one
+The commit a Dev-Workflows release's tag names is read from the history of a checkout at that release: the one
 DEV_WORKFLOWS_SOURCE names, or the one the tooling installs, ~/.dev-workflows/<tag>.
 
 .EXAMPLE
@@ -153,7 +155,7 @@ $documents = @(Get-ChildItem -LiteralPath $root -Filter '*.md' -File -Recurse |
 $linkCount = 0
 $devWorkflowsTags = [System.Collections.Generic.HashSet[string]]::new()
 
-# The records of the past, whose entries link into Dev Workflows at the release each was made under.
+# The decisions and the changelog, whose links into Dev-Workflows keep their release where they tell what happened or belong to a superseded decision, and move with each take where they state what holds now.
 $records = 'CHANGELOG.md', 'docs/decisions.md'
 
 foreach ($document in $documents) {
@@ -193,13 +195,13 @@ foreach ($document in $documents) {
     }
 }
 
-# The actions each workflow calls from Dev Workflows, by the commit each pins and the release its comment names.
+# The actions each workflow calls from Dev-Workflows, by the commit each pins and the release its comment names.
 $workflows = @(Get-ChildItem -LiteralPath (Join-Path $root '.github' 'workflows') -Filter '*.yml' -File)
 $actions = @(foreach ($workflow in $workflows) {
         $text = Get-Content -LiteralPath $workflow.FullName -Raw
 
         if ($text -match 'uses: FormaUI/Versioning/') {
-            $problems.Add(".github/workflows/$($workflow.Name) calls an action of FormaUI Versioning, which Dev Workflows was")
+            $problems.Add(".github/workflows/$($workflow.Name) calls an action of FormaUI Versioning, which Dev-Workflows was")
         }
 
         foreach ($match in [regex]::Matches($text, 'uses: AlonSoft-net/Dev-Workflows/(\S+)@(\S+) # (\S+)')) {
@@ -211,17 +213,17 @@ $tags = @(@($devWorkflowsTags) + @($actions | ForEach-Object Tag) | Sort-Object 
 $commits = @($actions | ForEach-Object Commit | Sort-Object -Unique)
 
 if ($tags.Count -ne 1) {
-    $problems.Add("The links into Dev Workflows and the actions the workflows call from it name $(if ($tags.Count -eq 0) { 'no release' } else { $tags -join ', ' }), where they name one, the release DOMQL.NET follows")
+    $problems.Add("The links into Dev-Workflows and the actions the workflows call from it name $(if ($tags.Count -eq 0) { 'no release' } else { $tags -join ', ' }), where they name one, the release DOMQL.NET follows")
 }
 
 if ($actions.Count -eq 0) {
-    $problems.Add('No workflow calls an action of Dev Workflows')
+    $problems.Add('No workflow calls an action of Dev-Workflows')
 }
 elseif ($commits.Count -ne 1 -or $commits[0] -notmatch '^[0-9a-f]{40}$') {
-    $problems.Add("The workflows call Dev Workflows' actions at $($commits -join ', '), where they pin one full commit, the release's")
+    $problems.Add("The workflows call Dev-Workflows' actions at $($commits -join ', '), where they pin one full commit, the release's")
 }
 elseif ($tags.Count -eq 1) {
-    # The commit the release's tag names, read from the history of a Dev Workflows checkout at that release.
+    # The commit the release's tag names, read from the history of a Dev-Workflows checkout at that release.
     $tag = $tags[0]
     $checkout = if ($env:DEV_WORKFLOWS_SOURCE) { [System.IO.Path]::GetFullPath($env:DEV_WORKFLOWS_SOURCE, $PWD.Path) } else { Join-Path $HOME '.dev-workflows' $tag }
     $output = @(git -C $checkout rev-parse --verify --quiet "refs/tags/$tag^{commit}" 2>&1)
@@ -229,14 +231,14 @@ elseif ($tags.Count -eq 1) {
 
     if ($LASTEXITCODE -ne 0 -or -not $released) {
         $reason = (@($output | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] }) -join ' ').Trim()
-        $problems.Add("Dev Workflows' $tag can't be read from $checkout, the checkout DEV_WORKFLOWS_SOURCE names or the tooling installs for that release: $(if ($reason) { $reason } else { 'it holds no such tag' })")
+        $problems.Add("Dev-Workflows' $tag can't be read from $checkout, the checkout DEV_WORKFLOWS_SOURCE names or the tooling installs for that release: $(if ($reason) { $reason } else { 'it holds no such tag' })")
     }
     elseif ($commits[0] -cne $released) {
-        $problems.Add("The workflows call Dev Workflows' actions at $($commits[0]), where its $tag is $released")
+        $problems.Add("The workflows call Dev-Workflows' actions at $($commits[0]), where its $tag is $released")
     }
 }
 
-Write-Host "Checked $($documents.Count) documents and the $linkCount links they give, DOMQL's at $domqlTag, and the $($actions.Count) actions the workflows call from Dev Workflows."
+Write-Host "Checked $($documents.Count) documents and the $linkCount links they give, DOMQL's at $domqlTag, and the $($actions.Count) actions the workflows call from Dev-Workflows."
 
 if ($problems.Count -gt 0) {
     foreach ($problem in $problems) {

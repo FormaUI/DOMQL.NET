@@ -2,7 +2,7 @@
 
 DOMQL.NET is DOMQL from a .NET application: a C# library over [DOMQL's connection](https://github.com/FormaUI/DOMQL/blob/v1.0.0-preview.5/spec/connections.md), and the browser module that opens it. It ships as the NuGet package `formaui-net.DOMQL.NET`.
 
-DOMQL.NET follows [Dev Workflows `v1.0.0-preview.17`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.17/README.md), whose documents at that tag are its rules: how it versions, branches, commits, verifies, releases and packages its work, and keeps its records. [Contributing](CONTRIBUTING.md#versions-and-releases) states what those rules leave to DOMQL.NET, and this file what is particular to working on it.
+DOMQL.NET follows [Dev-Workflows `v1.0.0-rc.1`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/README.md), whose documents at that tag are its rules: how it versions, branches, commits, verifies, releases and packages its work, and keeps its records. [Contributing](CONTRIBUTING.md#versions-and-releases) states what those rules leave to DOMQL.NET, and this file what is particular to working on it.
 
 @.claude/dev-workflows/rules.md
 
@@ -16,7 +16,7 @@ Read the documents that govern the affected contract:
 | [Specification](spec/README.md) | DOMQL.NET's API |
 | [Design](docs/design.md) | How DOMQL.NET is built |
 | [Status](docs/features-status.md) | Where DOMQL.NET stands: what is implemented, what remains, and the requests |
-| [Decisions](docs/decisions.md) | Each decision taken without stopping to ask, with why and what was declined |
+| [Decisions](docs/decisions.md) | Each decision a later session must keep, the maintainer's or a session's own, with who took it, why and what was turned down |
 | [Changelog](CHANGELOG.md) | Each release of the package |
 | `.editorconfig` | Code style; read it before writing C# |
 
@@ -53,7 +53,7 @@ Add or update a test for every type changed, asserting exact requests, answers a
 | --- | --- | --- |
 | `dotnet test --solution Forma.DOMQL.NET.slnx` | Repository root | The library's tests |
 | `npm test --prefix tests/scripts` | Repository root | The browser module's tests |
-| `./scripts/Test-Documents.ps1` | Repository root | The documents' check: every link a document gives reaches its document and anchor, DOMQL's at the release DOMQL.NET builds against, and every link into Dev Workflows names the release DOMQL.NET follows, a decision or a changelog entry the release it was made under, and every action called from it the commit that release's tag names |
+| `./scripts/Test-Documents.ps1` | Repository root | The documents' check: every link a document gives reaches its document and anchor, DOMQL's at the release DOMQL.NET builds against, every link into Dev-Workflows outside the decisions and the changelog names the release DOMQL.NET follows, and every action called from it the commit that release's tag names. A link in a decision or a changelog entry moves with each take where its sentence states what holds now, and keeps its release where it tells what happened or belongs to a superseded decision, which the take's review holds |
 | `./build.ps1` | Repository root | The documents' check, both test suites, the build with no warnings, and the format check |
 | `./build.ps1 -Browser` | Repository root | The fast gate: those, then the browser checks |
 | `./build.ps1 -Full -Browser` | Repository root | The full gate: the fast gate, then the package packed and checked against its file list |

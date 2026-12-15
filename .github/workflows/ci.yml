@@ -1,10 +1,10 @@
 name: CI
 run-name: ${{ inputs.reason }}
 
-# The gate on the occasions CI runs, on a clean Linux machine of a fixed release: a push of candidate, of an integration branch or of a long-term line's branch, the nightly schedule where dev
+# The gate on the triggers CI runs on, on a clean Linux machine of a fixed release: a push of candidate, of an integration branch or of a long-term line's branch, the nightly schedule where dev
 # moved since the gate last passed on it, a dispatch with its reason, and an outside contributor's pull request. A push to dev or to a fix or feature branch runs nothing here, since its gate ran
 # before the push. Each runs the full gate, which packs the package and checks its files, and the run of a push to candidate or to a long-term line's branch keeps the package for the release to
-# publish; an outside contributor's pull request runs the fast gate.
+# publish, and the record of the commit it checked, its version and its package, which the release holds to; an outside contributor's pull request runs the fast gate.
 on:
   push:
     branches: [candidate, 'integration/**', 'release/**']
@@ -22,17 +22,12 @@ permissions:
   contents: read
   actions: read
 
-# A newer run on a ref supersedes the one in progress. The scheduled run checks dev from main's workflow, so it has a group of its own, and only the next scheduled run supersedes it. It counts dev's
-# change from the commit its last passing run checked, so what a cancelled run would have checked is checked there.
+# A newer run of the same event on a ref supersedes the one in progress, and a run of another event never does: a run dispatched on candidate leaves the push run the release needs to finish, and
+# one dispatched on main leaves the nightly run's check of dev to finish. The nightly run counts dev's change from the commit its last passing run checked, so what a cancelled run would have
+# checked is checked there.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'schedule' && 'schedule' || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
-
-# Where Playwright keeps the browser it installs, so the run can cache it.
-env:
-  PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.playwright
-  # The Dev Workflows checkout the documents' check reads the release's commit from.
-  DEV_WORKFLOWS_SOURCE: ${{ github.workspace }}/dev-workflows
 
 # Each action is pinned to the commit of the release named in its comment.
 jobs:
@@ -64,7 +59,7 @@ jobs:
       - name: Work out what dev's change reaches
         id: reach
         if: github.event_name == 'schedule'
-        uses: AlonSoft-net/Dev-Workflows/actions/reach@2d091dce8b3253c6362c3b778da231d72c4770bc # v1.0.0-preview.17
+        uses: AlonSoft-net/Dev-Workflows/actions/reach@352797333fe53bfc362715c841d90f207c9d8449 # v1.0.0-rc.1
         with:
           parts: |
             documents: *.md .github/* scripts/Test-Documents.ps1
@@ -72,166 +67,33 @@ jobs:
           commit: ${{ steps.commit.outputs.commit }}
           ref: refs/heads/dev
 
-  # The documents' check: every link a document gives, DOMQL's at the release DOMQL.NET builds against. The library's gate runs it first, so it runs alone only where the nightly run's change reaches
-  # the documents and not the library.
-  documents:
-    name: Documents
+  # The checks of the commit the run checks, from checks.yml: at this commit, or on the nightly run at dev, so the jobs that check dev are dev's own and a change to them reaches the nightly run
+  # before its release. A schedule runs the default branch's workflow, which calls them at dev, and only where dev's change reaches a part.
+  checks:
+    name: Checks
     needs: plan
-    if: needs.plan.outputs.documents == 'true'
-    runs-on: ubuntu-24.04
-    # The check reads DOMQL's documents from a DOMQL checkout beside DOMQL.NET's, formaui-net.DOMQL beside formaui-net.DOMQL.NET, at the release the package depends on, and the commit the
-    # workflows pin Dev Workflows' actions to from a Dev Workflows checkout at the release DOMQL.NET follows.
-    defaults:
-      run:
-        working-directory: formaui-net.DOMQL.NET
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.plan.outputs.commit }}
-          path: formaui-net.DOMQL.NET
+    if: github.event_name != 'schedule'
+    uses: ./.github/workflows/checks.yml
+    with:
+      commit: ${{ needs.plan.outputs.commit }}
+      documents: ${{ needs.plan.outputs.documents == 'true' }}
+      library: ${{ needs.plan.outputs.library == 'true' }}
 
-      # The tag of the DOMQL release the package depends on.
-      - name: Read the DOMQL release
-        id: domql
-        run: echo "tag=v$(grep -oP 'Include="formaui-net.DOMQL" Version="\K[^"]+' src/Forma.DOMQL.NET/Forma.DOMQL.NET.csproj)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: FormaUI/DOMQL
-          ref: ${{ steps.domql.outputs.tag }}
-          path: formaui-net.DOMQL
-
-      # The tag of the Dev Workflows release DOMQL.NET follows, which CLAUDE.md names.
-      - name: Read the Dev Workflows release
-        id: dev-workflows
-        run: |
-          tag=$(grep -oP 'AlonSoft-net/Dev-Workflows/blob/\K[^/]+' CLAUDE.md | head -n 1)
-          if [ -z "$tag" ]; then
-            echo "::error::CLAUDE.md links to no release of Dev Workflows."
-            exit 1
-          fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-
-      # Dev Workflows at that release, whose tag names the commit the workflows pin its actions to, which the documents' check reads.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: AlonSoft-net/Dev-Workflows
-          ref: ${{ steps.dev-workflows.outputs.tag }}
-          path: dev-workflows
-
-      - name: Check the documents
-        shell: pwsh
-        run: ./scripts/Test-Documents.ps1
-
-  library:
-    name: Library
+  checks-of-dev:
+    name: Checks of dev
     needs: plan
-    if: needs.plan.outputs.library == 'true'
-    runs-on: ubuntu-24.04
-    env:
-      KEEPS_PACKAGES: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/candidate' || startsWith(github.ref, 'refs/heads/release/')) }}
-    # DOMQL.NET tests against a DOMQL checkout beside its own, formaui-net.DOMQL beside formaui-net.DOMQL.NET, at the release its package depends on. Its documents' check reads the commit
-    # the workflows pin Dev Workflows' actions to from a Dev Workflows checkout at the release DOMQL.NET follows.
-    defaults:
-      run:
-        working-directory: formaui-net.DOMQL.NET
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.plan.outputs.commit }}
-          path: formaui-net.DOMQL.NET
-
-      # The tag of the DOMQL release the package depends on.
-      - name: Read the DOMQL release
-        id: domql
-        run: echo "tag=v$(grep -oP 'Include="formaui-net.DOMQL" Version="\K[^"]+' src/Forma.DOMQL.NET/Forma.DOMQL.NET.csproj)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: FormaUI/DOMQL
-          ref: ${{ steps.domql.outputs.tag }}
-          path: formaui-net.DOMQL
-
-      # The tag of the Dev Workflows release DOMQL.NET follows, which CLAUDE.md names.
-      - name: Read the Dev Workflows release
-        id: dev-workflows
-        run: |
-          tag=$(grep -oP 'AlonSoft-net/Dev-Workflows/blob/\K[^/]+' CLAUDE.md | head -n 1)
-          if [ -z "$tag" ]; then
-            echo "::error::CLAUDE.md links to no release of Dev Workflows."
-            exit 1
-          fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-
-      # Dev Workflows at that release, whose tag names the commit the workflows pin its actions to, which the documents' check reads.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: AlonSoft-net/Dev-Workflows
-          ref: ${{ steps.dev-workflows.outputs.tag }}
-          path: dev-workflows
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: |
-            formaui-net.DOMQL.NET/tests/scripts/package-lock.json
-            formaui-net.DOMQL/package-lock.json
-
-      # The SDK global.json pins, exactly, alone in a folder of its own, so neither a newer patch nor an SDK the image holds changes a result unasked.
-      # setup-dotnet would install the newest patch of the pin's feature band from global-json-file, since the pin rolls forward to the latest patch.
-      - name: Read the pinned SDK
-        id: sdk
-        # An assignment of its own, so a pin jq can't read fails this step rather than passing on the version null.
-        run: |
-          version=$(jq -er .sdk.version global.json)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
-        env:
-          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
-        with:
-          dotnet-version: ${{ steps.sdk.outputs.version }}
-
-      # On an SDK taker's branch, the lock files the patch moves, kept for the taker's next commit before the gate's locked restore fails on them; elsewhere, nothing.
-      # It restores in the solution's folder, so global.json there chooses the SDK: the pin, the one SDK the step above installs.
-      - uses: AlonSoft-net/Dev-Workflows/actions/sdk-locks@2d091dce8b3253c6362c3b778da231d72c4770bc # v1.0.0-preview.17
-        with:
-          path: formaui-net.DOMQL.NET
-          restore: Forma.DOMQL.NET.slnx
-
-      # The browser the checks run in, kept for as long as the checks' Playwright stays the same.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('formaui-net.DOMQL.NET/tests/Forma.DOMQL.NET.Browser.Tests/Forma.DOMQL.NET.Browser.Tests.csproj') }}
-
-      # An outside contributor's pull request runs the fast gate.
-      - name: Fast gate
-        if: github.event_name == 'pull_request'
-        shell: pwsh
-        run: ./build.ps1 -Browser
-
-      - name: Full gate
-        if: github.event_name != 'pull_request'
-        shell: pwsh
-        run: ./build.ps1 -Full -Browser
-
-      # The package the full gate of candidate or of a long-term line's branch built and checked, under the name a release reads it by, kept as long as GitHub allows.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: env.KEEPS_PACKAGES == 'true'
-        with:
-          name: packages
-          path: |
-            formaui-net.DOMQL.NET/artifacts/*.nupkg
-            formaui-net.DOMQL.NET/artifacts/*.snupkg
-          if-no-files-found: error
-          retention-days: 90
+    if: github.event_name == 'schedule' && (needs.plan.outputs.documents == 'true' || needs.plan.outputs.library == 'true')
+    uses: FormaUI/DOMQL.NET/.github/workflows/checks.yml@dev
+    with:
+      commit: ${{ needs.plan.outputs.commit }}
+      documents: ${{ needs.plan.outputs.documents == 'true' }}
+      library: ${{ needs.plan.outputs.library == 'true' }}
 
   # The run's one status, which the rulesets require. A job its condition skips counts as passed, so the gate passes only where every job that ran passed. It runs only where the plan did, so a run
-  # that checks nothing costs nothing.
+  # that checks nothing costs nothing. Dev-Workflows' CI watcher reports a failed run, naming its failed jobs.
   gate:
     name: Gate
-    needs: [plan, documents, library]
+    needs: [plan, checks, checks-of-dev]
     if: ${{ !cancelled() && needs.plan.result != 'skipped' }}
     runs-on: ubuntu-24.04
     steps:
@@ -251,17 +113,3 @@ jobs:
           if ($failed.Count -gt 0) {
               throw "The gate failed: $($failed -join ', ') didn't pass."
           }
-
-  # Each part the nightly run failed, filed as an issue labeled nightly, or added to the one open for it, naming the dev commit it checked and the run, through Dev Workflows' nightly-issues.
-  issue:
-    name: Issue
-    needs: [plan, documents, library]
-    if: ${{ !cancelled() && github.event_name == 'schedule' && contains(needs.*.result, 'failure') }}
-    runs-on: ubuntu-24.04
-    permissions:
-      issues: write
-    steps:
-      - uses: AlonSoft-net/Dev-Workflows/actions/nightly-issues@2d091dce8b3253c6362c3b778da231d72c4770bc # v1.0.0-preview.17
-        with:
-          results: ${{ toJSON(needs) }}
-          commit: ${{ needs.plan.outputs.commit }}
