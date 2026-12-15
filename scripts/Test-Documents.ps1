@@ -36,6 +36,8 @@ param()
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+# Each native command's exit code is checked where it runs, so one that fails is never thrown for first.
+$PSNativeCommandUseErrorActionPreference = $false
 
 $root = Split-Path $PSScriptRoot -Parent
 $domql = if ($env:DOMQL_SOURCE) { (Resolve-Path -LiteralPath $env:DOMQL_SOURCE).Path } else { Join-Path (Split-Path $root -Parent) 'formaui-net.DOMQL' }
@@ -225,7 +227,7 @@ elseif ($commits.Count -ne 1 -or $commits[0] -notmatch '^[0-9a-f]{40}$') {
 elseif ($tags.Count -eq 1) {
     # The commit the release's tag names, read from the history of a Dev-Workflows checkout at that release.
     $tag = $tags[0]
-    $checkout = if ($env:DEV_WORKFLOWS_SOURCE) { [System.IO.Path]::GetFullPath($env:DEV_WORKFLOWS_SOURCE, $PWD.Path) } else { Join-Path $HOME '.dev-workflows' $tag }
+    $checkout = if ($env:DEV_WORKFLOWS_SOURCE) { [System.IO.Path]::GetFullPath($env:DEV_WORKFLOWS_SOURCE, $PWD.ProviderPath) } else { Join-Path $HOME '.dev-workflows' $tag }
     $output = @(git -C $checkout rev-parse --verify --quiet "refs/tags/$tag^{commit}" 2>&1)
     $released = @($output | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] }) -join ''
 

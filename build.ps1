@@ -16,6 +16,8 @@ A run that passes ends by writing each step's time and its own, which CI adds to
 
 DOMQL.NET builds and tests against a DOMQL checkout: the one DOMQL_SOURCE names, or formaui-net.DOMQL beside this repository. Its tests read the change sets' conformance corpus there, and the browser module's tests DOMQL's sources, with the dependencies that checkout installs.
 
+The documents' check reads the commit the tag of the release CLAUDE.md names, which the workflows pin Dev-Workflows' actions to, from a checkout of Dev-Workflows at that release: the one DEV_WORKFLOWS_SOURCE names, or ~/.dev-workflows/<tag>, which the tooling installs. Where that checkout is missing, the build stops before it installs or checks anything, and says how to clone it. Where the checkout lacks the tag, the build fetches it.
+
 .EXAMPLE
 ./build.ps1 -Clean
 
@@ -34,12 +36,14 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+# Each native command's exit code is checked where it runs, so one that fails is never thrown for first.
+$PSNativeCommandUseErrorActionPreference = $false
 
 $root = $PSScriptRoot
 $solution = Join-Path $root 'Forma.DOMQL.NET.slnx'
 $scripts = Join-Path $root 'tests' 'scripts'
 $artifacts = Join-Path $root 'artifacts'
-$domql = if ($env:DOMQL_SOURCE) { (Resolve-Path -LiteralPath $env:DOMQL_SOURCE).Path } else { Join-Path (Split-Path $root -Parent) 'formaui-net.DOMQL' }
+$domql = if ($env:DOMQL_SOURCE) { (Resolve-Path -LiteralPath $env:DOMQL_SOURCE).ProviderPath } else { Join-Path (Split-Path $root -Parent) 'formaui-net.DOMQL' }
 
 # Each step's time, written as a run that passes ends, so a change to the gate is measured step by step.
 $stepTimes = [System.Collections.Generic.List[object]]::new()
@@ -86,11 +90,31 @@ if ($Clean) {
     }
 }
 
+# The documents' check reads, from a Dev-Workflows checkout at the release CLAUDE.md names, the commit that release's tag names, which the workflows pin Dev-Workflows' actions to: the checkout DEV_WORKFLOWS_SOURCE names, or the one the tooling installs for that release.
+Start-Step "Preparing Dev-Workflows' checkout"
+$devWorkflowsTag = [regex]::Match((Get-Content (Join-Path $root 'CLAUDE.md') -Raw), 'https://github\.com/AlonSoft-net/Dev-Workflows/blob/([^/]+)/').Groups[1].Value
+if (-not $devWorkflowsTag) {
+    throw "CLAUDE.md links to no release of Dev-Workflows, whose tag the documents' check reads the workflows' pins from."
+}
+
+$devWorkflowsCheckout = if ($env:DEV_WORKFLOWS_SOURCE) { [System.IO.Path]::GetFullPath($env:DEV_WORKFLOWS_SOURCE, $PWD.ProviderPath) } else { Join-Path $HOME '.dev-workflows' $devWorkflowsTag }
+if (-not (Test-Path -LiteralPath (Join-Path $devWorkflowsCheckout '.git'))) {
+    throw "The documents' check reads Dev-Workflows' $devWorkflowsTag from a Git checkout at $devWorkflowsCheckout, and there is none there; clone it with 'git clone --branch $devWorkflowsTag https://github.com/AlonSoft-net/Dev-Workflows.git $devWorkflowsCheckout', or set DEV_WORKFLOWS_SOURCE to a checkout."
+}
+
+git -C $devWorkflowsCheckout cat-file -e "refs/tags/$devWorkflowsTag^{commit}" 2>$null
+if ($LASTEXITCODE -ne 0) {
+    git -C $devWorkflowsCheckout fetch origin "refs/tags/${devWorkflowsTag}:refs/tags/${devWorkflowsTag}"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Dev-Workflows' checkout at $devWorkflowsCheckout does not have the tag $devWorkflowsTag, and fetching it failed."
+    }
+}
+
 # The DOMQL checkout the tests read, with the dependencies its sources import installed.
-if (-not (Test-Path (Join-Path $domql 'tests' '_conformance' 'change-sets.json'))) {
+if (-not (Test-Path -LiteralPath (Join-Path $domql 'tests' '_conformance' 'change-sets.json'))) {
     throw "No DOMQL checkout at $domql; clone FormaUI/DOMQL beside this repository as formaui-net.DOMQL, or set DOMQL_SOURCE to one."
 }
-if (-not (Test-Path (Join-Path $domql 'node_modules' '@formaui-net' 'nexo'))) {
+if (-not (Test-Path -LiteralPath (Join-Path $domql 'node_modules' '@formaui-net' 'nexo'))) {
     Start-Step 'Installing the dependencies of the DOMQL checkout'
     npm ci --prefix $domql --no-audit --no-fund
     if ($LASTEXITCODE -ne 0) {
