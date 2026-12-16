@@ -5,7 +5,7 @@
 Please report possible vulnerabilities privately through either of these channels:
 
 - Open the repository's **Security** tab and choose **Report a vulnerability**.
-- Email [domql@formaui.net](mailto:domql@formaui.net).
+- Email [security@alonsoft.net](mailto:security@alonsoft.net).
 
 Include the affected DOMQL.NET version, a description of the impact and the smallest example you can provide to reproduce it. Please leave out credentials and other private data.
 
