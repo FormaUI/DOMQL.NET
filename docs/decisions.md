@@ -356,3 +356,16 @@ Every decision a later session must keep, the maintainer's or a session's own, k
 - **Declined:**
   - Taking `v1.0.0-preview.18` to `v1.0.0-rc.1` one at a time: each would be a change of its own, and DOMQL.NET needed none of them before this one.
   - Keeping `nightly-issues` beside the watcher, which would report each nightly failure twice.
+
+<a id="d24"></a>
+
+## D24 — DOMQL.NET takes Dev-Workflows 1.0.0-rc.3, not 1.0.0-rc.2
+
+*December 17, 2026, by the maintainer*
+
+- **Kind:** Process, approved: the maintainer chose the release Nexo, DOMQL and DOMQL.NET take next.
+- **Decision:** DOMQL.NET stays on Dev-Workflows `1.0.0-rc.1`, which [D23](#d23) took, until `1.0.0-rc.3` is released, then takes `1.0.0-rc.3` whole, in one commit. A DOMQL.NET release cut before then takes `1.0.0-rc.2` first. DOMQL.NET leaves `1.0.0-rc.3`'s per-package versions off: it publishes one package, so they would change nothing.
+- **Why:**
+  - `1.0.0-rc.2` fixes a security flaw in what DOMQL.NET uses: on `1.0.0-rc.1`, the candidate and release commands run the git hooks the clone configures, its fsmonitor hook included. A project takes a release that fixes such a flaw, as [taking a release](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/docs/requests.md#taking-a-release) sets out. The flaw matters only while a release is cut, and none is pending.
+  - `1.0.0-rc.3` carries the same fix, so one take serves both releases.
+- **Declined:** taking `1.0.0-rc.2` now, and `1.0.0-rc.3` again soon after.
