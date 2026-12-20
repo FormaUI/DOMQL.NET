@@ -29,7 +29,7 @@
 | The runs' budgets: each gate's disk and memory, stated in [contributing](../CONTRIBUTING.md#versions-and-releases) and a run checked against them, so a run that outgrows CI's runner fails on the development machine first, as [resources](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/docs/verification.md#resources) sets out | Each gate measured on CI's runner |
 | The monthly release and, once a year, a long-term release on a branch of its own, `release/X.Y`, whose push runs the full gate and keeps the package, as Dev-Workflows' [kinds of release](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/docs/versions.md#kinds-of-release) set out | DOMQL.NET's `1.0.0` |
 | The nightly run. GitHub runs a schedule from the default branch's workflow alone, and `main`'s `ci.yml`, at `1.0.0-preview.1`, has no schedule. Until then, a run dispatched on `dev` checks it | The next release, which brings `dev`'s `ci.yml` to `main` |
-| Dev-Workflows `1.0.0-rc.3`, taken whole, as [D24](decisions.md#d24) records. A release cut before then takes `1.0.0-rc.2` first, whose candidate and release commands run none of the clone's git hooks | Dev-Workflows' release of `1.0.0-rc.3` |
+| Dev-Workflows `1.0.0-rc.3`, taken whole, as [D24](decisions.md#d24) records. Its `dev-workflows.json` gives `publishing` with nuget.org alone, `"nuget": ["https://api.nuget.org/v3/index.json"]`, since without it the release workflow names the npm registry too, where DOMQL.NET publishes nothing. A release cut before then takes `1.0.0-rc.2` first, whose candidate and release commands run none of the clone's git hooks | Dev-Workflows' release of `1.0.0-rc.3` |
 
 <a id="requests"></a>
 
