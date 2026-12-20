@@ -150,7 +150,7 @@ jobs:
       # The lock files, held to a restore that evaluates every package afresh: with the patch on an SDK taker's branch, integration/sdk-<version>, and with the pin on every other branch. Where one
       # moves, the run fails, naming it, and keeps the moved lock files as the artifact sdk-locks: for the taker's next commit, or for a commit that left them out of step.
       # It restores in the solution's folder, so global.json there chooses the SDK: the pin, the one SDK the step above installs, or on a taker's branch the patch the branch takes.
-      - uses: AlonSoft-net/Dev-Workflows/actions/sdk-locks@352797333fe53bfc362715c841d90f207c9d8449 # v1.0.0-rc.1
+      - uses: AlonSoft-net/Dev-Workflows/actions/sdk-locks@8f7169d35fdfd6b28659db93aa68084febf7bee2 # v1.0.0-rc.3
         with:
           path: formaui-net.DOMQL.NET
           restore: Forma.DOMQL.NET.slnx
@@ -185,7 +185,7 @@ jobs:
 
       # The record of the commit the run checked, the version it declares and the package and its symbols the run keeps, by name and digest, which the release command and the release check read.
       # It runs in DOMQL.NET's checkout, whose artifacts/ holds the files the run keeps alone.
-      - uses: AlonSoft-net/Dev-Workflows/actions/gate-record@352797333fe53bfc362715c841d90f207c9d8449 # v1.0.0-rc.1
+      - uses: AlonSoft-net/Dev-Workflows/actions/gate-record@8f7169d35fdfd6b28659db93aa68084febf7bee2 # v1.0.0-rc.3
         if: env.KEEPS_PACKAGES == 'true'
         with:
           path: formaui-net.DOMQL.NET

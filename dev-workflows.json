@@ -2,5 +2,18 @@
     "watcher": {
         "schedules": [{ "workflow": "ci.yml", "period": "1d" }]
     },
-    "sdkTaker": {}
+    "sdkTaker": {},
+    "release": {
+        "gateWorkflow": "ci.yml",
+        "versionCommand": "[regex]::Match((Get-Content src/Forma.DOMQL.NET/Forma.DOMQL.NET.csproj -Raw), '<Version>([^<]+)</Version>').Groups[1].Value",
+        "runner": "ubuntu-24.04",
+        "packagesArtifact": "packages",
+        "name": "DOMQL.NET",
+        "environment": "release",
+        "nugetUser": "soyeyalon",
+        "timeoutMinutes": 60
+    },
+    "publishing": {
+        "nuget": ["https://api.nuget.org/v3/index.json"]
+    }
 }
