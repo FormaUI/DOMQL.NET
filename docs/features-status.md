@@ -29,7 +29,7 @@
 | The runs' budgets: each gate's disk and memory, stated in [contributing](../CONTRIBUTING.md#versions-and-releases) and a run checked against them, so a run that outgrows CI's runner fails on the development machine first, as [resources](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.3/docs/verification.md#resources) sets out | Each gate measured on CI's runner |
 | The monthly release and, once a year, a long-term release on a branch of its own, `release/X.Y`, whose push runs the full gate and keeps the package, as Dev-Workflows' [kinds of release](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.3/docs/versions.md#kinds-of-release) set out | DOMQL.NET's `1.0.0` |
 | The nightly run. GitHub runs a schedule from the default branch's workflow alone, and `main`'s `ci.yml`, at `1.0.0-preview.1`, has no schedule. Until then, a run dispatched on `dev` checks it | The next release, which brings `dev`'s `ci.yml` to `main` |
-| The release workflow's fill, which publishes a released version to a destination that `publishing` adds after that release, from a dispatch on `main`, as [D25](decisions.md#d25) records | The next release, which brings `dev`'s `release.yml` to `main`, and the `release` environment's deployment rules admitting `main` beside `v*` tags |
+| The release workflow's fill, which publishes a released version to a destination that `publishing` adds after that release, from a dispatch on `main`, which the `release` environment admits, as [D25](decisions.md#d25) and [D26](decisions.md#d26) record | The next release, which brings `dev`'s `release.yml` to `main` |
 
 <a id="requests"></a>
 

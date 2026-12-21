@@ -374,7 +374,7 @@ Every decision a later session must keep, the maintainer's or a session's own, k
 
 ## D25 — DOMQL.NET takes Dev-Workflows 1.0.0-rc.3
 
-*December 20, 2026, by the maintainer, as [D24](#d24) planned; its jobs' timeout and its one destination by a session*
+*December 20, 2026, by the maintainer, as [D24](#d24) planned; its jobs' timeout and its one destination by a session; its `release` environment's rules replaced by [D26](#d26)*
 
 - **Kind:** Process, approved: the maintainer had DOMQL.NET take `1.0.0-rc.3` once it was released.
 - **Decision:** DOMQL.NET follows [Dev-Workflows `1.0.0-rc.3`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.3/README.md) in place of `1.0.0-rc.1` ([D23](#d23)), taken whole, in one commit. Its rules and skills change only the release they name.
@@ -397,3 +397,17 @@ Every decision a later session must keep, the maintainer's or a session's own, k
   - Staying on `1.0.0-rc.1` to keep DOMQL.NET's own publishing step. DOMQL.NET would lose `1.0.0-rc.2`'s fix, and every release after it.
   - Leaving `publishing` out, so the workflow names the npm registry too, where DOMQL.NET publishes nothing.
   - Leaving the timeout out, which lets a run that stalls hold the release's concurrency group for GitHub's six hours.
+
+<a id="d26"></a>
+
+## D26 — The `release` environment admits `main`
+
+*December 22, 2026, by the maintainer*
+
+- **Kind:** Process, approved: the maintainer had the `release` environment admit `main`, and the `NUGET_USER` variable removed, in Nexo, DOMQL and DOMQL.NET.
+- **Decision:** The `release` environment's deployment rules admit the branch `main` and the tags `v*`, and nothing else, in place of [D25](#d25)'s `v*` tags alone. The repository holds no `NUGET_USER` variable, which nothing has read since D25 moved the account into `dev-workflows.json`.
+- **Why:**
+  - The release workflow's fill runs from a dispatch on `main`, in the `release` environment, so it runs only where the environment admits `main`. It now waits only for the next release, which brings this `release.yml` to `main`.
+  - The release check accepts an environment that admits the default branch, the `v*` tags or both, and nothing else.
+  - Only an organization admin moves `main`, as the `Promotion` ruleset holds, so a run on `main` runs only what an admin put there.
+- **Declined:** Keeping `v*` tags alone, which leaves the fill unable to run.
