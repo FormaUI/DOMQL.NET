@@ -28,13 +28,15 @@ env:
   DEV_WORKFLOWS_SOURCE: ${{ github.workspace }}/dev-workflows
 
 # Each action is pinned to the commit of the release named in its comment.
+# Each job ends at 10 minutes, as ci.yml's do: the longest, the library's, takes about two and a half.
 jobs:
-  # The documents' check: every link a document gives, DOMQL's at the release DOMQL.NET builds against. The library's gate runs it first, so it runs alone only where the nightly run's change reaches
+  # The documents' check: the documentation standard, and every link a document gives, DOMQL's at the release DOMQL.NET builds against. The library's gate runs it first, so it runs alone only where the nightly run's change reaches
   # the documents and not the library.
   documents:
     name: Documents
     if: inputs.documents
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     # The check reads DOMQL's documents from a DOMQL checkout beside DOMQL.NET's, formaui-net.DOMQL beside formaui-net.DOMQL.NET, at the release the package depends on, and the commit the
     # workflows pin Dev-Workflows' actions to from a Dev-Workflows checkout at the release DOMQL.NET follows.
     defaults:
@@ -45,6 +47,8 @@ jobs:
         with:
           ref: ${{ inputs.commit }}
           path: formaui-net.DOMQL.NET
+          # The history, which the documents' check reads a link into DOMQL.NET at a commit or a released tag from.
+          fetch-depth: 0
 
       # The tag of the DOMQL release the package depends on.
       - name: Read the DOMQL release
@@ -83,6 +87,7 @@ jobs:
     name: Library
     if: inputs.library
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     env:
       KEEPS_PACKAGES: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/candidate' || startsWith(github.ref, 'refs/heads/release/')) }}
     # DOMQL.NET tests against a DOMQL checkout beside its own, formaui-net.DOMQL beside formaui-net.DOMQL.NET, at the release its package depends on. Its documents' check reads the commit
@@ -95,6 +100,8 @@ jobs:
         with:
           ref: ${{ inputs.commit }}
           path: formaui-net.DOMQL.NET
+          # The history, which the documents' check reads a link into DOMQL.NET at a commit or a released tag from.
+          fetch-depth: 0
 
       # The tag of the DOMQL release the package depends on.
       - name: Read the DOMQL release
@@ -150,7 +157,7 @@ jobs:
       # The lock files, held to a restore that evaluates every package afresh: with the patch on an SDK taker's branch, integration/sdk-<version>, and with the pin on every other branch. Where one
       # moves, the run fails, naming it, and keeps the moved lock files as the artifact sdk-locks: for the taker's next commit, or for a commit that left them out of step.
       # It restores in the solution's folder, so global.json there chooses the SDK: the pin, the one SDK the step above installs, or on a taker's branch the patch the branch takes.
-      - uses: AlonSoft-net/Dev-Workflows/actions/sdk-locks@8f7169d35fdfd6b28659db93aa68084febf7bee2 # v1.0.0-rc.3
+      - uses: AlonSoft-net/Dev-Workflows/actions/sdk-locks@cde30a55210337ba36012fe7cf4b4f89463bd062 # v1.0.0-rc.6
         with:
           path: formaui-net.DOMQL.NET
           restore: Forma.DOMQL.NET.slnx
@@ -185,7 +192,7 @@ jobs:
 
       # The record of the commit the run checked, the version it declares and the package and its symbols the run keeps, by name and digest, which the release command and the release check read.
       # It runs in DOMQL.NET's checkout, whose artifacts/ holds the files the run keeps alone.
-      - uses: AlonSoft-net/Dev-Workflows/actions/gate-record@8f7169d35fdfd6b28659db93aa68084febf7bee2 # v1.0.0-rc.3
+      - uses: AlonSoft-net/Dev-Workflows/actions/gate-record@cde30a55210337ba36012fe7cf4b4f89463bd062 # v1.0.0-rc.6
         if: env.KEEPS_PACKAGES == 'true'
         with:
           path: formaui-net.DOMQL.NET

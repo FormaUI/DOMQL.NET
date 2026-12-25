@@ -122,7 +122,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $domql 'node_modules' '@formaui-net'
     }
 }
 
-# Every link the documents give, DOMQL's read at the release DOMQL.NET builds against from the same checkout.
+# The documents held to Dev-Workflows' documentation standard, and every link they give, DOMQL's read at the release DOMQL.NET builds against from the same checkout.
 Start-Step 'Checking the documents'
 & (Join-Path $root 'scripts' 'Test-Documents.ps1')
 

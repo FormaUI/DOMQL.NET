@@ -10,8 +10,7 @@
         "packagesArtifact": "packages",
         "name": "DOMQL.NET",
         "environment": "release",
-        "nugetUser": "soyeyalon",
-        "timeoutMinutes": 60
+        "nugetUser": "soyeyalon"
     },
     "publishing": {
         "nuget": ["https://api.nuget.org/v3/index.json"]

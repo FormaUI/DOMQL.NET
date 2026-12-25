@@ -30,6 +30,7 @@ concurrency:
   cancel-in-progress: true
 
 # Each action is pinned to the commit of the release named in its comment.
+# Each job ends at 10 minutes, a deadline only a run that stopped making progress meets: the longest, the library's, takes about two and a half. checks.yml's jobs end at it too.
 jobs:
   # What the run checks, and which parts: everything, except the nightly run, which checks dev, and only the parts dev's change reaches since the gate last passed on it. A pull request from the
   # repository's own branches runs nothing, its gate having run before its push.
@@ -37,6 +38,7 @@ jobs:
     name: Plan
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     outputs:
       commit: ${{ steps.commit.outputs.commit }}
       documents: ${{ github.event_name == 'schedule' && steps.reach.outputs.parts != '' && fromJSON(steps.reach.outputs.parts).documents && !fromJSON(steps.reach.outputs.parts).library }}
@@ -59,7 +61,7 @@ jobs:
       - name: Work out what dev's change reaches
         id: reach
         if: github.event_name == 'schedule'
-        uses: AlonSoft-net/Dev-Workflows/actions/reach@8f7169d35fdfd6b28659db93aa68084febf7bee2 # v1.0.0-rc.3
+        uses: AlonSoft-net/Dev-Workflows/actions/reach@cde30a55210337ba36012fe7cf4b4f89463bd062 # v1.0.0-rc.6
         with:
           parts: |
             documents: *.md .github/* scripts/Test-Documents.ps1
@@ -96,6 +98,7 @@ jobs:
     needs: [plan, checks, checks-of-dev]
     if: ${{ !cancelled() && needs.plan.result != 'skipped' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - name: Hold the run to its jobs' results
         shell: pwsh

@@ -2,7 +2,7 @@
 
 DOMQL.NET runs [DOMQL](https://github.com/FormaUI/DOMQL) queries from a .NET application. It watches the DOM, subscribes to its events and carries out executions in the browser, and keeps a typed copy of each result in .NET. It is published by FormaUI, beside DOMQL and Forma.
 
-> **Preview.** DOMQL.NET's first preview, `1.0.0-preview.1`, is published to NuGet. It runs over DOMQL's connection, and its package depends on DOMQL's release `1.0.0-preview.5`. See [the status](https://github.com/FormaUI/DOMQL.NET/blob/main/docs/features-status.md).
+> **Preview.** DOMQL.NET `1.0.0-preview.2` is a preview, published to NuGet. It runs over DOMQL's connection, and its package depends on DOMQL's release `1.0.0-preview.5`. [The catalog](https://github.com/FormaUI/DOMQL.NET/blob/v1.0.0-preview.2/docs/catalog.md) says what is implemented, and [the roadmap](https://github.com/FormaUI/DOMQL.NET/blob/v1.0.0-preview.2/docs/roadmap.md) what remains.
 
 ```csharp
 builder.Services.AddDomql();
@@ -37,16 +37,18 @@ It brings DOMQL's package, `formaui-net.DOMQL`, whose bundle it serves beside it
 
 | Document | What it holds |
 | --- | --- |
-| [Specification](https://github.com/FormaUI/DOMQL.NET/blob/main/spec/README.md) | DOMQL.NET's API: its connection, queries and their types, owners, watches, subscriptions, executions, crossings and failures |
-| [Design](https://github.com/FormaUI/DOMQL.NET/blob/main/docs/design.md) | How DOMQL.NET is built |
-| [Status](https://github.com/FormaUI/DOMQL.NET/blob/main/docs/features-status.md) | What is implemented, and what remains |
-| [Decisions](https://github.com/FormaUI/DOMQL.NET/blob/main/docs/decisions.md) | Each decision, with why and what was declined |
-| [Changelog](https://github.com/FormaUI/DOMQL.NET/blob/main/CHANGELOG.md) | Each release of the package |
-| [Contributing](https://github.com/FormaUI/DOMQL.NET/blob/main/CONTRIBUTING.md) | Building and testing DOMQL.NET |
+| [Specification](https://github.com/FormaUI/DOMQL.NET/blob/v1.0.0-preview.2/spec/README.md) | DOMQL.NET's API: its connection, queries and their types, owners, watches, subscriptions, executions, crossings and failures |
+| [Design](https://github.com/FormaUI/DOMQL.NET/blob/v1.0.0-preview.2/docs/accepted/domql-net-design.md) | How DOMQL.NET is built |
+| [Roadmap](https://github.com/FormaUI/DOMQL.NET/blob/v1.0.0-preview.2/docs/roadmap.md) | Where DOMQL.NET stands, and what comes next |
+| [Catalog](https://github.com/FormaUI/DOMQL.NET/blob/v1.0.0-preview.2/docs/catalog.md) | What is implemented, each feature with the part of the specification that states it |
+| [Changelog](https://github.com/FormaUI/DOMQL.NET/blob/v1.0.0-preview.2/CHANGELOG.md) | Each release of the package |
+| [Decisions](https://github.com/FormaUI/DOMQL.NET/blob/v1.0.0-preview.2/DECISIONS.md) | Each decision, with who took it, why and what was declined |
+| [Requests](https://github.com/FormaUI/DOMQL.NET/blob/v1.0.0-preview.2/REQUESTS.md) | The requests DOMQL.NET files with another project or answers for one |
+| [Contributing](https://github.com/FormaUI/DOMQL.NET/blob/v1.0.0-preview.2/CONTRIBUTING.md) | Building and testing DOMQL.NET |
 
 ## Build and try it
 
-DOMQL.NET builds and tests against a DOMQL checkout beside it, as [contributing](https://github.com/FormaUI/DOMQL.NET/blob/main/CONTRIBUTING.md) sets out:
+DOMQL.NET builds and tests against a DOMQL checkout beside it, as [contributing](https://github.com/FormaUI/DOMQL.NET/blob/v1.0.0-preview.2/CONTRIBUTING.md) sets out:
 
 ```powershell
 git clone https://github.com/FormaUI/DOMQL.git formaui-net.DOMQL
@@ -57,4 +59,4 @@ cd formaui-net.DOMQL.NET
 
 ## License
 
-Apache License 2.0. See [LICENSE](https://github.com/FormaUI/DOMQL.NET/blob/main/LICENSE) and [NOTICE](https://github.com/FormaUI/DOMQL.NET/blob/main/NOTICE).
+Apache License 2.0. See [LICENSE](https://github.com/FormaUI/DOMQL.NET/blob/v1.0.0-preview.2/LICENSE) and [NOTICE](https://github.com/FormaUI/DOMQL.NET/blob/v1.0.0-preview.2/NOTICE).

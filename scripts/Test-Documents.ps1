@@ -3,25 +3,37 @@
 
 <#
 .SYNOPSIS
-Checks DOMQL.NET's documents: every link they give reaches its document and anchor, at the release it names.
+Checks DOMQL.NET's documents: they meet Dev-Workflows' documentation standard, and every link they give reaches its
+document and anchor, at the release it names.
 
 .DESCRIPTION
 Reads each of the repository's Markdown documents, outside its code blocks and inline code, and each of its workflows,
 and checks that:
 
 - a link to another of DOMQL.NET's documents, relative or into FormaUI/DOMQL.NET, names a file that's there, and an
-  anchor that file gives;
+  anchor that file gives. A relative link, or one at main, reads the working tree, and so does one at the tag of the
+  version the package project declares, v<version>, until that tag is cut. A link at any other ref, a commit or a cut
+  tag, reads the file and its anchors from that ref in DOMQL.NET's history. A link's query, such as an image's
+  ?raw=true, is left out;
+- the README, which the package ships and a reader reads where it's installed, links into DOMQL.NET only by its
+  address, at v<version>, and relatively only to an anchor of its own;
 - a link into DOMQL names the release DOMQL.NET builds against, the version of formaui-net.DOMQL the package project
   references, and a file and an anchor that release holds;
 - every link into Dev-Workflows outside the decisions and the changelog names one release, and every action a workflow
   calls from it is pinned to the commit that release's tag names, with the tag beside it, and no workflow calls an
   action of FormaUI Versioning, which Dev-Workflows was. A link in a decision or a changelog entry keeps its release
   where its sentence tells what happened or it belongs to a superseded decision, and moves with each take where it
-  states what holds now, which the take's review holds rather than this check.
+  states what holds now, which the take's review holds rather than this check;
+- the documents meet the documentation standard of that release, as its Test-DocumentStandard checks them, and each
+  document in docs/accepted or docs/rejected has a decision that links it.
 
-Each problem is listed, and any problem fails the check.
+Each problem is listed, and any problem fails the check. The standard's advisory findings are listed too, and fail
+nothing.
 
 .NOTES
+DOMQL.NET's history is read from this repository, so a checkout for the check holds the history and the tags, as a
+clone does.
+
 DOMQL's documents are read from the history of a DOMQL checkout: the one DOMQL_SOURCE names, or formaui-net.DOMQL beside
 this repository. The release's tag is fetched where the checkout lacks it.
 
@@ -44,6 +56,15 @@ $domql = if ($env:DOMQL_SOURCE) { (Resolve-Path -LiteralPath $env:DOMQL_SOURCE).
 $project = Get-Content -LiteralPath (Join-Path $root 'src' 'Forma.DOMQL.NET' 'Forma.DOMQL.NET.csproj') -Raw
 $domqlTag = 'v' + [regex]::Match($project, 'Include="formaui-net\.DOMQL" Version="([^"]+)"').Groups[1].Value
 $problems = [System.Collections.Generic.List[string]]::new()
+
+# The release being made, by the version the package project declares, and whether its tag is cut: until it is, a link
+# at that tag reads the working tree, as one at main does.
+$release = 'v' + [regex]::Match($project, '<Version>([^<]+)</Version>').Groups[1].Value
+git -C $root rev-parse --verify --quiet "refs/tags/$release^{commit}" *> $null
+$releaseCut = $LASTEXITCODE -eq 0
+
+# The documents the package ships, which a reader reads where they're installed.
+$shipped = 'README.md'
 
 # The folders that hold no document of DOMQL.NET's: Git's, the sandbox Git ignores, and what builds and installs write.
 $skipped = '.git', '.sandbox', '.playwright', '.vs', '.idea', 'artifacts', 'bin', 'obj', 'node_modules'
@@ -113,12 +134,39 @@ function Test-OwnLink {
     }
 }
 
+# Each of DOMQL.NET's files a link names at a ref of its history, as that ref holds it, read once for the run; a file
+# the ref doesn't hold reads as null.
+$historyFiles = @{}
+
+function Test-OwnHistoryLink {
+    param([Parameter(Mandatory)] [string] $Ref, [Parameter(Mandatory)] [AllowEmptyString()] [string] $Path, [string] $Fragment)
+
+    git -C $root rev-parse --verify --quiet "$Ref^{commit}" *> $null
+    if ($LASTEXITCODE -ne 0) {
+        return "names DOMQL.NET's $Ref, which its history doesn't hold"
+    }
+
+    $key = "${Ref}:$Path"
+    if (-not $historyFiles.ContainsKey($key)) {
+        $text = git -C $root show $key 2>$null
+        $historyFiles[$key] = if ($LASTEXITCODE -eq 0) { $text -join "`n" } else { $null }
+    }
+
+    if ($null -eq $historyFiles[$key]) {
+        return "names $Path, which DOMQL.NET's $Ref doesn't hold"
+    }
+
+    if ($Fragment -and $Path.EndsWith('.md') -and -not (Get-Anchor -Text $historyFiles[$key]).Contains([uri]::UnescapeDataString($Fragment))) {
+        return "names #$Fragment, which $Path at DOMQL.NET's $Ref doesn't give"
+    }
+}
+
 # Each of DOMQL's documents a link names, as the release's tag holds it, read once for the run; a file the tag doesn't
 # hold reads as null.
 $domqlFiles = @{}
 
 function Test-DomqlLink {
-    param([Parameter(Mandatory)] [string] $Ref, [Parameter(Mandatory)] [string] $Path, [string] $Fragment)
+    param([Parameter(Mandatory)] [string] $Ref, [Parameter(Mandatory)] [AllowEmptyString()] [string] $Path, [string] $Fragment)
 
     if ($Ref -cne $domqlTag) {
         return "names DOMQL's $Ref, where a link names the release DOMQL.NET builds against, $domqlTag"
@@ -158,7 +206,7 @@ $linkCount = 0
 $devWorkflowsTags = [System.Collections.Generic.HashSet[string]]::new()
 
 # The decisions and the changelog, whose links into Dev-Workflows keep their release where they tell what happened or belong to a superseded decision, and move with each take where they state what holds now.
-$records = 'CHANGELOG.md', 'docs/decisions.md'
+$records = 'CHANGELOG.md', 'DECISIONS.md'
 
 foreach ($document in $documents) {
     $name = [System.IO.Path]::GetRelativePath($root, $document.FullName).Replace('\', '/')
@@ -173,8 +221,23 @@ foreach ($document in $documents) {
             $linkCount++
             $problem = $null
 
-            if ($target -match '^https://github\.com/FormaUI/DOMQL\.NET/blob/[^/]+/(?<path>[^#]*)(?:#(?<fragment>.*))?$') {
-                $problem = Test-OwnLink -Path (Join-Path $root ([uri]::UnescapeDataString($Matches['path']))) -Fragment $Matches['fragment']
+            if ($name -in $shipped -and $target -notmatch '^(#|[a-z][a-z0-9+.-]*:)') {
+                $problem = "links within DOMQL.NET relatively, where a document the package ships links by its address, at $release"
+            }
+            elseif ($target -match '^https://github\.com/FormaUI/DOMQL\.NET/(?:blob|tree|raw)/(?<ref>[^/#?]+)/?(?<path>[^#?]*)(?:\?[^#]*)?(?:#(?<fragment>.*))?$') {
+                $ref = $Matches['ref']
+                $path = [uri]::UnescapeDataString($Matches['path'])
+                $fragment = $Matches['fragment']
+
+                if ($name -in $shipped -and $ref -cne $release) {
+                    $problem = "names DOMQL.NET's $ref, where a document the package ships links at the release it ships with, $release"
+                }
+                elseif ($ref -ceq 'main' -or ($ref -ceq $release -and -not $releaseCut)) {
+                    $problem = Test-OwnLink -Path (Join-Path $root $path) -Fragment $fragment
+                }
+                else {
+                    $problem = Test-OwnHistoryLink -Ref $ref -Path $path.TrimEnd('/') -Fragment $fragment
+                }
             }
             elseif ($target -match '^https://github\.com/FormaUI/DOMQL/blob/(?<ref>[^/]+)/(?<path>[^#]*)(?:#(?<fragment>.*))?$') {
                 $problem = Test-DomqlLink -Ref $Matches['ref'] -Path $Matches['path'] -Fragment $Matches['fragment']
@@ -214,6 +277,9 @@ $actions = @(foreach ($workflow in $workflows) {
 $tags = @(@($devWorkflowsTags) + @($actions | ForEach-Object Tag) | Sort-Object -Unique)
 $commits = @($actions | ForEach-Object Commit | Sort-Object -Unique)
 
+# The Dev-Workflows checkout at the release DOMQL.NET follows, where the links and the actions name one.
+$checkout = if ($tags.Count -ne 1) { $null } elseif ($env:DEV_WORKFLOWS_SOURCE) { [System.IO.Path]::GetFullPath($env:DEV_WORKFLOWS_SOURCE, $PWD.ProviderPath) } else { Join-Path $HOME '.dev-workflows' $tags[0] }
+
 if ($tags.Count -ne 1) {
     $problems.Add("The links into Dev-Workflows and the actions the workflows call from it name $(if ($tags.Count -eq 0) { 'no release' } else { $tags -join ', ' }), where they name one, the release DOMQL.NET follows")
 }
@@ -227,7 +293,6 @@ elseif ($commits.Count -ne 1 -or $commits[0] -notmatch '^[0-9a-f]{40}$') {
 elseif ($tags.Count -eq 1) {
     # The commit the release's tag names, read from the history of a Dev-Workflows checkout at that release.
     $tag = $tags[0]
-    $checkout = if ($env:DEV_WORKFLOWS_SOURCE) { [System.IO.Path]::GetFullPath($env:DEV_WORKFLOWS_SOURCE, $PWD.ProviderPath) } else { Join-Path $HOME '.dev-workflows' $tag }
     $output = @(git -C $checkout rev-parse --verify --quiet "refs/tags/$tag^{commit}" 2>&1)
     $released = @($output | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] }) -join ''
 
@@ -240,7 +305,42 @@ elseif ($tags.Count -eq 1) {
     }
 }
 
-Write-Host "Checked $($documents.Count) documents and the $linkCount links they give, DOMQL's at $domqlTag, and the $($actions.Count) actions the workflows call from Dev-Workflows."
+# The documentation standard of the release DOMQL.NET follows, checked by that release's Test-DocumentStandard in a
+# process of its own, so the module it imports stays out of the caller's session.
+$standard = $null
+$module = if ($checkout) { Join-Path $checkout 'modules' 'Dev-Workflows.psd1' }
+
+if ($module -and -not (Test-Path -LiteralPath $module)) {
+    $problems.Add("The documentation standard can't be checked: $checkout, the checkout DEV_WORKFLOWS_SOURCE names or the tooling installs for $($tags[0]), holds no $([System.IO.Path]::GetRelativePath($checkout, $module).Replace('\', '/'))")
+}
+elseif ($module) {
+    $standard = pwsh -NoProfile -NonInteractive -Command {
+        param($Module, $Root, $Exclude)
+
+        $ErrorActionPreference = 'Stop'
+        Import-Module $Module
+        Test-DocumentStandard -Root $Root -Repository 'FormaUI/DOMQL.NET' -Exclude $Exclude
+    } -args $module, $root, $skipped
+
+    if ($LASTEXITCODE -ne 0 -or $null -eq $standard) {
+        throw "Dev-Workflows' Test-DocumentStandard, from $module, failed before it checked the documents."
+    }
+
+    foreach ($finding in @($standard.Findings)) {
+        Write-Host "  Advisory: $finding"
+    }
+
+    foreach ($problem in @($standard.Problems)) {
+        $problems.Add($problem)
+    }
+
+    # Each document in docs/accepted or docs/rejected that no decision links, which the check names in a sentence of its own.
+    foreach ($document in @($standard.Unrecorded)) {
+        $problems.Add($document)
+    }
+}
+
+Write-Host "Checked $($documents.Count) documents and the $linkCount links they give, DOMQL's at $domqlTag, and the $($actions.Count) actions the workflows call from Dev-Workflows$(if ($standard) { ", and the documents against Dev-Workflows $($tags[0])'s documentation standard" })."
 
 if ($problems.Count -gt 0) {
     foreach ($problem in $problems) {
