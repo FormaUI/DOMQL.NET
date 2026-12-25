@@ -12,7 +12,7 @@ DOMQL.NET `1.0.0-preview.1` is released on nuget.org, and `1.0.0-preview.2` is [
 | **Released** | | | **1.4 h** | |
 | 2 | Modules loaded on request, a subscription's reactions, a watch's resampled refresh, answers streamed beyond the budget, and the browser checks | `1.0.0-preview.2` | 1.1 h | ☑ On dev |
 | 3 | Dev-Workflows from `1.0.0-preview.8` to `1.0.0-rc.3`: CI on its occasions, the SDK taker, and the release workflow and its fill | `1.0.0-preview.2` | 7.3 h | ☑ On dev |
-| 4 | Dev-Workflows `1.0.0-rc.6`, and the records to its documentation standard | `1.0.0-preview.2` | — | ☑ On dev |
+| 4 | Dev-Workflows `1.0.0-rc.6`, and the records to its documentation standard | `1.0.0-preview.2` | 0.3 h | ☑ On dev |
 | 5 | A reaction's result reaching the subscription's handler | — | ~0.5–2 h | ☐ Later · Blocked |
 | 6 | A watch's `reportOn` | — | ~0.5–2 h | ☐ Later · Blocked |
 | 7 | A Linux tier on the development machine | — | ~1–3 h | ☐ Later |
