@@ -18,6 +18,7 @@ DOMQL.NET `1.0.0-preview.1` is released on nuget.org, and `1.0.0-preview.2` is [
 | 7 | A Linux tier on the development machine | — | ~1–3 h | ☐ Later |
 | 8 | The runs' budgets | — | ~1–3 h | ☐ Later |
 | 9 | The monthly release and the long-term releases | `1.0.0` | ~1–3 h | ☐ Later · Blocked |
+| 10 | Dev-Workflows `1.0.0-rc.7` | — | ~0.5–2 h | ☐ Later · Blocked |
 
 ## Needs a decision
 
@@ -44,6 +45,13 @@ Each gate's disk and memory, stated in [contributing](../CONTRIBUTING.md#version
 ### 9. The monthly release and the long-term releases
 
 The monthly release and, once a year, a long-term release on a branch of its own, `release/X.Y`, whose push runs the full gate and keeps the package, as Dev-Workflows' [kinds of release](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.6/docs/versions.md#kinds-of-release) set out. It's blocked until DOMQL.NET's `1.0.0`, as [D11](../DECISIONS.md#d11) records.
+
+### 10. Dev-Workflows `1.0.0-rc.7`
+
+DOMQL.NET takes `1.0.0-rc.7` once it's released, on a branch of its own, so `Measure-WorkTime` measures it, as [R2](../REQUESTS.md#r2-measure-worktime-measures-a-take-made-in-one-commit) records.
+
+- **Link checks:** `scripts/Test-Documents.ps1` drops its own link checks, which the tooling's take over, as [R3](../REQUESTS.md#r3-the-tooling-checks-every-link-a-projects-documents-give) records. DOMQL's checkout is given at the version the package project references.
+- **Per-package versions:** a release that changes nothing in the package publishes nothing, so the README's opening line names the package's own version. The pack passes `PACKAGE_PROPERTIES` to `dotnet pack`, which keeps the commit out of the package.
 
 ## Outstanding work
 
