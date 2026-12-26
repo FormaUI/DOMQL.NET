@@ -22,7 +22,9 @@ DOMQL.NET `1.0.0-preview.1` is released on nuget.org, and `1.0.0-preview.2` is [
 
 ## Needs a decision
 
-None.
+| Question | Recommendation | What it affects |
+| --- | --- | --- |
+| Who decided the entries before D23, whose status lines name no one, now that the record form names who decided each entry | The maintainer where the entry's kind says the owner approved or directed it, and a session otherwise, since the kind is where those entries mark the owner's word | [Dev-Workflows `1.0.0-rc.7`](#10-dev-workflows-100-rc7) |
 
 ## The work
 
@@ -48,10 +50,11 @@ The monthly release and, once a year, a long-term release on a branch of its own
 
 ### 10. Dev-Workflows `1.0.0-rc.7`
 
-DOMQL.NET takes `1.0.0-rc.7` once it's released, on a branch of its own, so `Measure-WorkTime` measures it, as [R2](../REQUESTS.md#r2-measure-worktime-measures-a-take-made-in-one-commit) records.
+DOMQL.NET takes `1.0.0-rc.7` once it's released, on its own branch, so `Measure-WorkTime` measures it, as [R2](../REQUESTS.md#r2-measure-worktime-measures-a-take-made-in-one-commit) records.
 
-- **Link checks:** `scripts/Test-Documents.ps1` drops its own link checks, which the tooling's take over, as [R3](../REQUESTS.md#r3-the-tooling-checks-every-link-a-projects-documents-give) records. DOMQL's checkout is given at the version the package project references.
+- **Link checks:** `scripts/Test-Documents.ps1` drops the link checks the tooling's take over, as [R3](../REQUESTS.md#r3-the-tooling-checks-every-link-a-projects-documents-give) records. DOMQL's checkout is given at the version the package project references.
 - **Per-package versions:** a release that changes nothing in the package publishes nothing, so the README's opening line names the package's own version. The pack passes `PACKAGE_PROPERTIES` to `dotnet pack`, which keeps the commit out of the package.
+- **Record form:** `Convert-RecordForm` brings the five root records to the template form, in a commit before the take's.
 
 ## Outstanding work
 
